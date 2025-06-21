@@ -1,6 +1,6 @@
 import { ImapFlow } from 'imapflow'
 
-interface AccountType {
+export interface AccountType {
     host: string;
     port: number;
     secure: boolean;
@@ -11,22 +11,25 @@ interface AccountType {
 }
 
 // Connect account 
-const connectAccount = (account: AccountType) => {
+export const connectAccount = (account: AccountType) => {
     const client = new ImapFlow(account);
     return client;
 }
 
 // Fetch All Emails 
-const FetchAllEmails = async (client: ImapFlow) => {
+export const FetchAllEmails = async (client: ImapFlow) => {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    await client.connect();
     const lock = await client.getMailboxLock('INBOX');
     try {
-        const messages = await client.search({
-            since: thirtyDaysAgo
-        });
+        const messages = [];
+        for await (const msg of client.fetch({ since: thirtyDaysAgo }, { envelope: true, source: true })) {
+            messages.push({
+                subject: msg.envelope?.subject,
+                from: msg.envelope?.from,
+                date: msg.envelope?.date,
+            });
+        }
         return messages;
     } finally {
         lock.release();
@@ -34,20 +37,92 @@ const FetchAllEmails = async (client: ImapFlow) => {
 }
 
 // Fetch Sent Mails
-const FetchSentEmails = async (client: ImapFlow) => {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    await client.connect();
-    const lock = await client.getMailboxLock('Sent');
+export const FetchSentEmails = async (client: ImapFlow) => {
+    const mailboxName = '[Gmail]/Sent Mail';
+    const lock = await client.getMailboxLock(mailboxName);
     try {
-        const messages = await client.search({
-            since: thirtyDaysAgo
-        });
+        console.log(`Successfully locked mailbox: "${mailboxName}"`);
+
+        if (client.mailbox && typeof client.mailbox === 'object') {
+            const mb = client.mailbox as any;
+            console.log(`Mailbox details: path=${mb.path}, total messages=${mb.messages}`);
+            if (mb.messages === 0) {
+                console.log('The mailbox is empty. No emails to fetch.');
+                return [];
+            }
+        }
+
+        const messages = [];
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+        console.log('Fetching sent emails from the last 30 days...');
+
+        for await (const msg of client.fetch({ since: thirtyDaysAgo }, { envelope: true, source: true })) {
+            console.log(`  - Processing sent message with subject: "${msg.envelope?.subject}"`);
+            messages.push({
+                subject: msg.envelope?.subject,
+                from: msg.envelope?.from,
+                to: msg.envelope?.to,
+                replyTo: msg.envelope?.replyTo,
+                inReplyTo: msg.envelope?.inReplyTo,
+                date: msg.envelope?.date,
+            });
+        }
+
+        console.log(`Finished fetching. Found ${messages.length} sent emails from the last 30 days.`);
         return messages;
-    } finally {
+    } catch (err) {
+        console.error(`An error occurred in FetchSentEmails:`, err);
+        return []; // Return empty array on error
+    }
+    finally {
+        console.log(`Releasing lock for mailbox: "${mailboxName}"`);
         lock.release();
     }
 }
 
+// List all mailboxes
+export const ListMailboxes = async (client: ImapFlow) => {
+    const mailboxes = await client.list();
+    console.log('Available mailboxes:');
+    mailboxes.forEach(mailbox => {
+        console.log(`- ${mailbox.path}`);
+    });
+    return mailboxes.map(m => m.path);
+};
 
+// Listen for new emails
+export const listenForNewEmails = async (client: ImapFlow) => {
+    // Ensure we are in the INBOX
+    await client.getMailboxLock('INBOX');
+    console.log('Now in IDLE mode, listening for new emails in INBOX...');
+
+    client.on('exists', async (data) => {
+        console.log(`Mailbox updated. New total: ${data.count}. Previous total: ${data.prevCount}`);
+        if (data.count > data.prevCount) {
+            const newMessagesCount = data.count - data.prevCount;
+            console.log(`Received ${newMessagesCount} new email(s).`);
+
+            // Fetch the new messages
+            const sequence = `${data.prevCount + 1}:${data.count}`;
+            console.log(`Fetching messages in sequence: ${sequence}`);
+            try {
+                for await (const msg of client.fetch(sequence, { envelope: true, source: true })) {
+                    console.log('--- NEW EMAIL ---');
+                    console.dir({
+                        subject: msg.envelope?.subject,
+                        from: msg.envelope?.from,
+                        date: msg.envelope?.date,
+                    }, { depth: null });
+                    console.log('-----------------');
+                }
+            } catch (err) {
+                console.error('Error fetching new emails:', err);
+            }
+        }
+    });
+
+    // Start IDLE. This promise never resolves unless idle is stopped.
+    await client.idle();
+};
