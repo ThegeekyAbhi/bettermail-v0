@@ -1,5 +1,5 @@
 import { ImapFlow } from 'imapflow'
-
+import { emailEventBus, type EmailEvent } from '../events/emailEventBus';
 export interface AccountType {
     host: string;
     port: number;
@@ -92,33 +92,53 @@ export const ListMailboxes = async (client: ImapFlow) => {
     return mailboxes.map(m => m.path);
 };
 
-// Listen for new emails
-export const listenForNewEmails = async (client: ImapFlow) => {
+
+// Helper function to convert the email Recived in EmailEvent' fromat
+const convertToEmailEvent = (msg: any, accountEmail: string): EmailEvent => {
+    return {
+        accountEmail,
+        subject: msg.envelope?.subject || '[No Subject]',
+        from: msg.envelope?.from || [{ address: 'unknown@unknown.com' }],
+        to: msg.envelope?.to || [],
+        date: msg.envelope?.date || new Date(),
+        messageId: msg.envelope?.messageId || `${Date.now()}@unknown`,
+        body: msg.source?.toString() || '',
+        bodyStructure: msg.bodyStructure,
+        uid: msg.uid,
+        flags: msg.flags || [],
+        receivedAt: new Date()
+    };
+};
+
+
+export const listenForNewEmails = async (client: ImapFlow, accountEmail: string) => {
     // Ensure we are in the INBOX
     await client.getMailboxLock('INBOX');
-    console.log('Now in IDLE mode, listening for new emails in INBOX...');
+    console.log(`[${accountEmail}] Now in IDLE mode, listening for new emails in INBOX...`);
 
     client.on('exists', async (data) => {
-        console.log(`Mailbox updated. New total: ${data.count}. Previous total: ${data.prevCount}`);
+        console.log(`[${accountEmail}] Mailbox updated. New total: ${data.count}. Previous total: ${data.prevCount}`);
         if (data.count > data.prevCount) {
             const newMessagesCount = data.count - data.prevCount;
-            console.log(`Received ${newMessagesCount} new email(s).`);
+            console.log(`[${accountEmail}] Received ${newMessagesCount} new email(s).`);
 
             // Fetch the new messages
             const sequence = `${data.prevCount + 1}:${data.count}`;
-            console.log(`Fetching messages in sequence: ${sequence}`);
+            console.log(`[${accountEmail}] Fetching messages in sequence: ${sequence}`);
             try {
-                for await (const msg of client.fetch(sequence, { envelope: true, source: true })) {
-                    console.log('--- NEW EMAIL ---');
-                    console.dir({
-                        subject: msg.envelope?.subject,
-                        from: msg.envelope?.from,
-                        date: msg.envelope?.date,
-                    }, { depth: null });
-                    console.log('-----------------');
+                for await (const msg of client.fetch(sequence, {
+                    envelope: true,
+                    source: true,
+                    uid: true,
+                    flags: true
+                })) {
+                    // Convert to EmailEvent and emit instead of console.log
+                    const emailEvent = convertToEmailEvent(msg, accountEmail);
+                    emailEventBus.emitNewEmail(emailEvent);
                 }
             } catch (err) {
-                console.error('Error fetching new emails:', err);
+                console.error(`[${accountEmail}] Error fetching new emails:`, err);
+                emailEventBus.emitEmailError(err as Error, { accountEmail });
             }
         }
     });
