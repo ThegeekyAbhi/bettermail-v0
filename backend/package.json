@@ -23,6 +23,7 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@elastic/elasticsearch": "^9.0.2",
     "@types/express": "^5.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
