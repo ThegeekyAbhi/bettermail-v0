@@ -1,0 +1,110 @@
+import { dbInstance } from '../db/dbConnection';
+import { usersTable, imapAccounts } from '../db/schema';
+import { eq } from 'drizzle-orm';
+import type { NewUser, User, NewImapAccount, ImapAccount } from '../types';
+import { encryptionService } from './encryptionService';
+
+class DatabaseService {
+    private db;
+
+    constructor() {
+        this.db = dbInstance();
+    }
+
+    // ===================
+    // USER OPERATIONS
+    // ===================
+
+    async createUser(newUser: NewUser): Promise<User> {
+        if (!newUser.password) {
+            throw new Error("Password is required to create a user.");
+        }
+
+        const hashedPassword = await Bun.password.hash(newUser.password);
+        const userToInsert = { ...newUser, password: hashedPassword };
+
+        const [user] = await this.db.insert(usersTable).values(userToInsert).returning();
+        if (!user) {
+            throw new Error("Failed to create user.");
+        }
+        return user;
+    }
+
+    async getUserByEmail(email: string): Promise<User | undefined> {
+        const [user] = await this.db.select().from(usersTable).where(eq(usersTable.email, email));
+        return user;
+    }
+
+    async getUserById(id: number): Promise<User | undefined> {
+        const [user] = await this.db.select().from(usersTable).where(eq(usersTable.id, id));
+        return user;
+    }
+
+    async verifyPassword(email: string, plainTextPassword: string): Promise<boolean> {
+        const user = await this.getUserByEmail(email);
+        if (!user) {
+            return false; // User not found
+        }
+
+        return await Bun.password.verify(plainTextPassword, user.password);
+    }
+
+    // ===================
+    // IMAP ACCOUNT OPERATIONS
+    // ===================
+
+    async createImapAccount(newAccount: NewImapAccount): Promise<ImapAccount> {
+        if (!newAccount.account_pass) {
+            throw new Error("Password is required to create an IMAP account.");
+        }
+        const encryptedPassword = encryptionService.encrypt(newAccount.account_pass);
+        const accountToInsert = { ...newAccount, account_pass: encryptedPassword };
+
+        const [account] = await this.db.insert(imapAccounts).values(accountToInsert).returning();
+        if (!account) {
+            throw new Error("Failed to create IMAP account.");
+        }
+        // Decrypt password before returning
+        account.account_pass = encryptionService.decrypt(account.account_pass);
+        return account;
+    }
+
+    async getImapAccountsByUserId(userId: number): Promise<ImapAccount[]> {
+        const accounts = await this.db.select().from(imapAccounts).where(eq(imapAccounts.user_id, userId));
+        // Decrypt password for each account
+        return accounts.map(acc => ({
+            ...acc,
+            account_pass: encryptionService.decrypt(acc.account_pass)
+        }));
+    }
+
+    async getImapAccountById(id: number): Promise<ImapAccount | undefined> {
+        const [account] = await this.db.select().from(imapAccounts).where(eq(imapAccounts.id, id));
+        if (account) {
+            // Decrypt password before returning
+            account.account_pass = encryptionService.decrypt(account.account_pass);
+        }
+        return account;
+    }
+
+    async updateImapAccount(id: number, updates: Partial<NewImapAccount>): Promise<ImapAccount | undefined> {
+        const updatesToApply = { ...updates };
+        if (updates.account_pass) {
+            updatesToApply.account_pass = encryptionService.encrypt(updates.account_pass);
+        }
+
+        const [account] = await this.db.update(imapAccounts).set(updatesToApply).where(eq(imapAccounts.id, id)).returning();
+
+        if (account) {
+            // Decrypt password before returning
+            account.account_pass = encryptionService.decrypt(account.account_pass);
+        }
+        return account;
+    }
+
+    async deleteImapAccount(id: number): Promise<void> {
+        await this.db.delete(imapAccounts).where(eq(imapAccounts.id, id));
+    }
+}
+
+export const databaseService = new DatabaseService();
