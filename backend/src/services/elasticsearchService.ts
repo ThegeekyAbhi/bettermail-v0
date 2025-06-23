@@ -210,7 +210,6 @@ class ElasticsearchService {
     // ===================
     // SEARCH OPERATIONS
     // ===================
-
     async search(query: string, options: SearchOptions = {}): Promise<{ hits: any[]; total: number }> {
         try {
             const {
@@ -221,64 +220,73 @@ class ElasticsearchService {
                 filters = {}
             } = options;
 
-            const searchBody: any = {
-                query: {
-                    bool: {
-                        must: []
-                    }
-                },
-                sort: [{ [sortBy]: { order: sortOrder } }],
-                from,
-                size
-            };
+            const fieldsToSearch = [
+                'subject^3',
+                'body',
+                'bodyPlain',
+                'text',
+                'fromAddress',
+                'fromName',
+                'toAddress',
+                'toName',
+                'accountEmail',
+                'emailType',
+                'messageId',
+                'flags'
+            ];
 
-            // Add text search if query provided
+            const boolQuery: any = {};
+
             if (query.trim()) {
-                searchBody.query.bool.must.push({
-                    multi_match: {
-                        query: query,
-                        fields: [
-                            'subject^3',
-                            'bodyPlain^2',
-                            'fromName^2',
-                            'toName',
-                            'body'
-                        ],
-                        type: 'best_fields',
-                        fuzziness: 'AUTO'
+                boolQuery.should = [
+                    {
+                        multi_match: {
+                            query,
+                            fields: fieldsToSearch,
+                            type: 'best_fields',
+                            operator: 'or'
+                        }
                     }
-                });
-            } else {
-                searchBody.query = { match_all: {} };
+                ];
+                boolQuery.minimum_should_match = 1;
             }
 
             // Add filters
             if (Object.keys(filters).length > 0) {
-                searchBody.query.bool.filter = Object.entries(filters).map(([field, value]) => ({
-                    term: { [field]: value }
+                boolQuery.filter = Object.entries(filters).map(([field, value]) => ({
+                    term: { [`${field}.keyword`]: value } // Use `.keyword` for exact matches
                 }));
             }
+
+            const searchBody: any = {
+                query: Object.keys(boolQuery).length > 0 ? { bool: boolQuery } : { match_all: {} },
+                sort: [{ [sortBy]: { order: sortOrder } }],
+                from,
+                size
+            };
 
             const response = await this.client.search({
                 index: this.indexName,
                 body: searchBody
             });
 
-            const hits = response.body.hits.hits.map((hit: any) => ({
+            const hits = response.hits.hits.map((hit: any) => ({
                 id: hit._id,
                 score: hit._score,
                 ...hit._source
             }));
 
+            const total = response.hits.total;
             return {
                 hits,
-                total: response.body.hits.total.value
+                total: typeof total === 'number' ? total : (total?.value ?? 0)
             };
         } catch (error) {
             console.error('Error searching emails:', error);
             throw error;
         }
     }
+
 
     // ===================
     // PRIVATE HELPER METHODS
@@ -381,5 +389,4 @@ class ElasticsearchService {
 
 // Export singleton instance
 export const elasticsearchService = new ElasticsearchService();
-
 

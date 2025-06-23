@@ -1,5 +1,5 @@
 {
-  "id": "97061c7b-1aaa-4336-ac32-aac6823d35f1",
+  "id": "0312363f-52cb-4cb5-b9e2-69d6fd9f112d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -39,7 +39,7 @@
         },
         "account_pass": {
           "name": "account_pass",
-          "type": "varchar(255)",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -135,7 +135,7 @@
         },
         "password": {
           "name": "password",
-          "type": "varchar(255)",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         }

@@ -1,15 +1,12 @@
 import express, { urlencoded, type Request, type Response } from 'express'
 import cors from 'cors';
 import dotenv from 'dotenv'
-import { dbInstance, getDb } from './src/db/dbConnection';
-import { elasticsearchService } from './src/services/elasticsearchService';
+import { getDb } from './src/db/dbConnection';
+
 dotenv.config()
 
 const app = express();
 const PORT = process.env.PORT || 3000
-
-elasticsearchService.initialize();
-
 
 app.use(cors({ origin: "*" }));
 app.use(urlencoded({ extended: false }));

@@ -3,6 +3,7 @@ import { usersTable, imapAccounts } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import type { NewUser, User, NewImapAccount, ImapAccount } from '../types';
 import { encryptionService } from './encryptionService';
+import * as bcrypt from 'bcrypt';
 
 class DatabaseService {
     private db;
@@ -20,7 +21,8 @@ class DatabaseService {
             throw new Error("Password is required to create a user.");
         }
 
-        const hashedPassword = await Bun.password.hash(newUser.password);
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(newUser.password, saltRounds);
         const userToInsert = { ...newUser, password: hashedPassword };
 
         const [user] = await this.db.insert(usersTable).values(userToInsert).returning();
@@ -46,7 +48,7 @@ class DatabaseService {
             return false; // User not found
         }
 
-        return await Bun.password.verify(plainTextPassword, user.password);
+        return await bcrypt.compare(plainTextPassword, user.password);
     }
 
     // ===================
@@ -108,3 +110,5 @@ class DatabaseService {
 }
 
 export const databaseService = new DatabaseService();
+
+
