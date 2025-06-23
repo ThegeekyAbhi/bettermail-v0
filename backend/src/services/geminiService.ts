@@ -1,25 +1,29 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import dotenv from 'dotenv';
 import { emailEventBus, EMAIL_EVENTS, type EmailEvent } from '../events/emailEventBus';
+import { elasticsearchService } from './elasticsearchService';
 
 dotenv.config();
 
 const CATEGORIES = [
-    'Important',
-    'Interested',
-    'Meeting Booked',
-    'Marketing',
-    'Spam',
-    'General',
-    'Personal',
-
-
+    'Important',    // Actionable, requires a response
+    'Interested',   // Potential opportunity, follow-up needed
+    'Meeting Booked', // Confirmation of a scheduled meeting
+    'Marketing',      // Newsletters, promotional content
+    'Spam',           // Unsolicited junk mail
+    'General',        // Informational, no action needed
+    'Personal',       // Non-work related
 ] as const;
 
+const PRIORITIES = ['High', 'Medium', 'Low'] as const;
+
 type Category = typeof CATEGORIES[number];
+type Priority = typeof PRIORITIES[number];
 
 interface ClassificationResponse {
     category: Category;
+    priority: Priority;
+    tags: string[];
 }
 
 class GeminiService {
@@ -35,21 +39,35 @@ class GeminiService {
     }
 
     private setupEventListeners() {
-        emailEventBus.on(EMAIL_EVENTS.EMAIL_INDEXED, this.handleNewEmail.bind(this));
+        emailEventBus.on(EMAIL_EVENTS.NEW_EMAIL, this.handleNewEmail.bind(this));
     }
 
-    async classifyEmail(email: EmailEvent): Promise<Category> {
+    async classifyEmail(email: EmailEvent): Promise<ClassificationResponse> {
         try {
             const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
             const prompt = `
-                Analyze the following email and classify it into one of the following categories:
-                ${CATEGORIES.join(', ')}.
+                Analyze the following email and classify it.
+
+                Categories: ${CATEGORIES.join(', ')}
+                Priorities: ${PRIORITIES.join(', ')}
+
+                Guidelines:
+                - Important: Actionable, requires a direct response (e.g., questions, requests).
+                - Interested: Potential opportunities, leads, inquiries that need a follow-up.
+                - Meeting Booked: Confirmations for scheduled appointments or calls.
+                - Marketing: Newsletters, promotions, automated updates.
+                - Spam: Unsolicited junk mail.
+                - General: Informational content, no specific action required.
+                - Personal: Non-work related conversations.
+
+                - Priority: Assign 'High' for urgent tasks, 'Medium' for important but not time-sensitive items, and 'Low' for general/marketing content.
+                - Tags: Generate 2-4 relevant keyword tags (e.g., "project-alpha", "invoice", "feedback-request", "job-application").
 
                 Email Subject: ${email.subject}
                 Email Body: ${this.extractPlainText(email.body || '')}
-            
-                Respond with only a JSON object in the format: {"category": "<category>"}
+
+                Respond with only a JSON object in the format: {"category": "<category>", "priority": "<priority>", "tags": ["<tag1>"]}
             `;
 
             const result = await model.generateContent(prompt);
@@ -59,16 +77,17 @@ class GeminiService {
             const jsonString = text.replace(/```json|```/g, '').trim();
             const parsed: ClassificationResponse = JSON.parse(jsonString);
 
-            if (CATEGORIES.includes(parsed.category)) {
-                return parsed.category;
+            // Validate the response
+            if (CATEGORIES.includes(parsed.category) && PRIORITIES.includes(parsed.priority) && Array.isArray(parsed.tags)) {
+                return parsed;
             }
 
-            console.warn(`⚠️ Model returned an invalid category: ${parsed.category}. Defaulting to General.`);
-            return 'General';
+            console.warn(`⚠️ Model returned an invalid classification object: ${JSON.stringify(parsed)}. Defaulting.`);
+            return { category: 'General', priority: 'Low', tags: [] };
 
         } catch (error) {
             console.error('❌ Error classifying email with Gemini:', error);
-            return 'General';
+            return { category: 'General', priority: 'Low', tags: [] }; // Default on error
         }
     }
 
@@ -107,11 +126,25 @@ class GeminiService {
     }
 
     private async handleNewEmail(email: EmailEvent): Promise<void> {
-        console.log(`🤖 Classifying email: "${email.subject}"`);
-        const category = await this.classifyEmail(email);
-        console.log(`✅ Email classified as: ${category}`);
+        try {
+            const exists = await elasticsearchService.emailExists(email);
+            if (exists) {
+                console.log(`Email with subject "${email.subject}" already exists. Skipping classification.`);
+                return;
+            }
 
-        emailEventBus.emit(EMAIL_EVENTS.EMAIL_CATEGORIZED, { email, category });
+            console.log(`⚡️ Classifying email: "${email.subject}"`);
+            const classification = await this.classifyEmail(email);
+            console.log(`🧠 Classified as: ${classification.category} (${classification.priority})`);
+
+            emailEventBus.emit(EMAIL_EVENTS.EMAIL_CATEGORIZED, {
+                email,
+                ...classification
+            });
+        } catch (error) {
+            console.error('Error handling new email for classification:', error);
+            emailEventBus.emitEmailError(error as Error, email);
+        }
     }
 
     private extractPlainText(html: string): string {

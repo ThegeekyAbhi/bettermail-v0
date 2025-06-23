@@ -1,103 +1,72 @@
-import { EventEmitter } from 'events';
+import EventEmitter from 'events';
 
-// Define the structure of email data
+// Define event names as constants
+export const EMAIL_EVENTS = {
+    NEW_EMAIL: 'new-email', // Raw email fetched
+    EMAIL_CATEGORIZED: 'email-categorized', // Email classified by AI
+    EMAIL_INDEXED: 'email-indexed',     // Email stored in Elasticsearch
+    EMAIL_EMBEDDED: 'email-embedded',    // Email vector stored in Pinecone
+    EMAIL_PROCESSING_ERROR: 'email-processing-error' // General error
+} as const;
+
+// Type for the keys of the EMAIL_EVENTS object
+export type EmailEventName = typeof EMAIL_EVENTS[keyof typeof EMAIL_EVENTS];
+
+// Interface for a standard email object (simplified)
 export interface EmailEvent {
-    // Basic email info
+    userId: number; // The user this email belongs to
     accountEmail: string;
-    subject: string;
-    from: Array<{ name?: string; address: string }>;
-    to?: Array<{ name?: string; address: string }>;
-    date: Date;
+    subject: string | undefined;
+    from: Array<{ name?: string; address: string }> | undefined;
+    to: Array<{ name?: string; address: string }> | undefined;
     messageId: string;
-
-    // Email content
-    body?: string;
-    bodyStructure?: any;
-
-    // IMAP specific
+    date: Date | undefined;
+    body: string | undefined;
     uid: number;
-    flags?: string[];
-
-    // Additional metadata
+    flags: string[] | undefined;
     receivedAt: Date;
 }
 
-// Define categorization result
-export interface EmailCategorization {
+// Interface for the payload of the EMAIL_CATEGORIZED event
+export interface CategorizedEmailEvent {
     email: EmailEvent;
     category: string;
-    confidence: number;
-    tags?: string[];
-    priority?: 'low' | 'medium' | 'high';
+    priority: string;
+    tags: string[];
 }
 
-// Define AI suggestion result
-export interface EmailSuggestion {
+// Interface for the payload of the EMAIL_INDEXED event
+export interface IndexedEmailEvent {
     email: EmailEvent;
-    suggestions: string[];
-    similarEmails?: Array<{
-        subject: string;
-        similarity: number;
-    }>;
 }
 
-// Create and configure the event bus
+// Interface for the payload of the EMAIL_EMBEDDED event
+export interface EmbeddedEmailEvent {
+    email: EmailEvent;
+    pineconeId: string;
+}
+
+// Interface for the payload of the EMAIL_PROCESSING_ERROR event
+export interface EmailErrorEvent {
+    error: Error;
+    email: Partial<EmailEvent>;
+    stage: 'categorization' | 'indexing' | 'embedding' | 'unknown';
+}
+
+// Type-safe event emitter
 class EmailEventBus extends EventEmitter {
-    constructor() {
-        super();
-
-        // Increase max listeners to handle multiple services
-        this.setMaxListeners(20);
-
-        // Add error handling for the event bus
-        this.on('error', (error) => {
-            console.error('❌ Event Bus Error:', error);
-        });
-
-        // Log when events are emitted (useful for debugging)
-        const originalEmit = this.emit;
-        this.emit = function (event: string | symbol, ...args: any[]) {
-            if (process.env.NODE_ENV === 'development') {
-                console.log(`🔔 Event emitted: ${String(event)}`);
-            }
-            return originalEmit.call(this, event, ...args);
-        };
+    emit(event: EmailEventName, ...args: any[]): boolean {
+        return super.emit(event, ...args);
     }
 
-    // Helper methods for type-safe event emission
-    emitNewEmail(emailData: EmailEvent): boolean {
-        return this.emit('newEmail', emailData);
+    on(event: EmailEventName, listener: (...args: any[]) => void): this {
+        return super.on(event, listener);
     }
 
-    emitEmailCategorized(categorization: EmailCategorization): boolean {
-        return this.emit('emailCategorized', categorization);
-    }
-
-    emitEmailSuggestions(suggestions: EmailSuggestion): boolean {
-        return this.emit('emailSuggestions', suggestions);
-    }
-
-    emitEmailSaved(emailData: EmailEvent, databaseId: number): boolean {
-        return this.emit('emailSaved', { email: emailData, databaseId });
-    }
-
-    emitEmailError(error: Error, emailData?: Partial<EmailEvent>): boolean {
-        return this.emit('emailError', { error, emailData });
+    emitEmailError(error: Error, email: Partial<EmailEvent>, stage: EmailErrorEvent['stage'] = 'unknown') {
+        this.emit(EMAIL_EVENTS.EMAIL_PROCESSING_ERROR, { error, email, stage });
     }
 }
 
-// Create a singleton instance
+// Export a singleton instance
 export const emailEventBus = new EmailEventBus();
-
-// Export event names as constants to avoid typos
-export const EMAIL_EVENTS = {
-    NEW_EMAIL: 'newEmail',
-    EMAIL_CATEGORIZED: 'emailCategorized',
-    EMAIL_SUGGESTIONS: 'emailSuggestions',
-    EMAIL_SAVED: 'emailSaved',
-    EMAIL_ERROR: 'emailError',
-    EMAIL_PROCESSED: 'emailProcessed',
-    EMAIL_INDEXED: 'emailIndexed'
-} as const;
-
-export type EmailEventType = keyof typeof EMAIL_EVENTS;

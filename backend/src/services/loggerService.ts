@@ -35,8 +35,8 @@ class LoggerService {
         console.log('\n=== 📧 NEW EMAIL RECEIVED ===');
         console.log(`Account: ${email.accountEmail}`);
         console.log(`Subject: ${email.subject || '[No Subject]'}`);
-        console.log(`From: ${this.formatEmailAddresses(email.from)}`);
-        console.log(`Date: ${email.date.toLocaleString()}`);
+        console.log(`From: ${this.formatEmailAddresses(email.from || [])}`);
+        console.log(`Date: ${email.date ? email.date.toLocaleString() : 'N/A'}`);
         console.log(`Message ID: ${email.messageId}`);
         console.log(`UID: ${email.uid}`);
         if (email.flags && email.flags.length > 0) {

@@ -1,5 +1,5 @@
 import { ImapFlow } from 'imapflow'
-import { emailEventBus, type EmailEvent } from '../events/emailEventBus';
+import { emailEventBus, type EmailEvent, EMAIL_EVENTS } from '../events/emailEventBus';
 export interface AccountType {
     host: string;
     port: number;
@@ -94,24 +94,45 @@ export const ListMailboxes = async (client: ImapFlow) => {
 
 
 // Helper function to convert the email Recived in EmailEvent' fromat
-const convertToEmailEvent = (msg: any, accountEmail: string): EmailEvent => {
+const convertToEmailEvent = (msg: any, accountEmail: string, userId: number): EmailEvent => {
     return {
         accountEmail,
+        userId,
         subject: msg.envelope?.subject || '[No Subject]',
         from: msg.envelope?.from || [{ address: 'unknown@unknown.com' }],
         to: msg.envelope?.to || [],
         date: msg.envelope?.date || new Date(),
         messageId: msg.envelope?.messageId || `${Date.now()}@unknown`,
         body: msg.source?.toString() || '',
-        bodyStructure: msg.bodyStructure,
         uid: msg.uid,
-        flags: msg.flags || [],
+        flags: msg.flags ? Array.from(msg.flags) : [],
         receivedAt: new Date()
     };
 };
 
+export const syncEmails = async (client: ImapFlow, accountEmail: string, userId: number) => {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const lock = await client.getMailboxLock('INBOX');
+    try {
+        console.log(`[${accountEmail}] Fetching emails from the last 30 days for user ${userId}...`);
+        let count = 0;
+        for await (const msg of client.fetch({ since: thirtyDaysAgo }, { envelope: true, source: true, uid: true, flags: true })) {
+            const emailEvent = convertToEmailEvent(msg, accountEmail, userId);
+            emailEventBus.emit(EMAIL_EVENTS.NEW_EMAIL, emailEvent);
+            count++;
+        }
+        console.log(`[${accountEmail}] Fetched and emitted ${count} emails.`);
+    } catch (err) {
+        console.error(`[${accountEmail}] Error fetching emails:`, err);
+        emailEventBus.emitEmailError(err as Error, { accountEmail, userId });
+    } finally {
+        lock.release();
+    }
+};
 
-export const listenForNewEmails = async (client: ImapFlow, accountEmail: string) => {
+
+export const listenForNewEmails = async (client: ImapFlow, accountEmail: string, userId: number) => {
     // Ensure we are in the INBOX
     await client.getMailboxLock('INBOX');
     console.log(`[${accountEmail}] Now in IDLE mode, listening for new emails in INBOX...`);
@@ -133,12 +154,12 @@ export const listenForNewEmails = async (client: ImapFlow, accountEmail: string)
                     flags: true
                 })) {
                     // Convert to EmailEvent and emit instead of console.log
-                    const emailEvent = convertToEmailEvent(msg, accountEmail);
-                    emailEventBus.emitNewEmail(emailEvent);
+                    const emailEvent = convertToEmailEvent(msg, accountEmail, userId);
+                    emailEventBus.emit(EMAIL_EVENTS.NEW_EMAIL, emailEvent);
                 }
             } catch (err) {
                 console.error(`[${accountEmail}] Error fetching new emails:`, err);
-                emailEventBus.emitEmailError(err as Error, { accountEmail });
+                emailEventBus.emitEmailError(err as Error, { accountEmail, userId });
             }
         }
     });

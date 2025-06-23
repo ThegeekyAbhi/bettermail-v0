@@ -1,6 +1,8 @@
 import { Pinecone } from '@pinecone-database/pinecone';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { type EmailEvent } from '../events/emailEventBus';
+import { emailEventBus, EMAIL_EVENTS, type EmailEvent, type IndexedEmailEvent, type EmbeddedEmailEvent } from '../events/emailEventBus';
+import { geminiService } from './geminiService';
+
 
 class PineconeService {
     private pinecone: Pinecone;
@@ -16,6 +18,11 @@ class PineconeService {
         this.pinecone = new Pinecone();
         this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
         this.embeddingModel = this.genAI.getGenerativeModel({ model: "embedding-001" });
+        this.setupEventListeners();
+    }
+
+    private setupEventListeners() {
+        emailEventBus.on(EMAIL_EVENTS.EMAIL_INDEXED, this.handleEmailIndexed.bind(this));
     }
 
     public async initialize() {
@@ -54,40 +61,107 @@ class PineconeService {
         return result.embedding.values;
     }
 
-    public async upsertEmailEmbedding(email: EmailEvent, userId: string) {
-        if (!email.body) {
-            console.warn(`Email with messageId ${email.messageId} has no body, skipping embedding.`);
+    private formatFromAddress(from: Array<{ name?: string; address: string }> | undefined): string {
+        if (!from || from.length === 0) {
+            return 'Unknown Sender';
+        }
+        const sender = from[0];
+        return sender.name ? `${sender.name} <${sender.address}>` : sender.address;
+    }
+
+    private async handleEmailIndexed({ email }: IndexedEmailEvent): Promise<void> {
+        if (!email.userId) {
+            console.error(`Cannot process email for Pinecone without a userId. MessageId: ${email.messageId}`);
+            emailEventBus.emitEmailError(new Error('Missing userId for Pinecone processing'), email, 'embedding');
             return;
         }
-        const embedding = await this.createEmbedding(email.body);
-        const index = this.pinecone.index(this.indexName);
+        try {
+            console.log(`🌲 Generating embedding for email: "${email.subject}" for user: ${email.userId}`);
+            const pineconeId = await this.upsertEmailEmbedding(email);
 
-        await index.namespace(userId).upsert([
+            if (pineconeId) {
+                console.log(`✅ Embedded email with Pinecone ID: ${pineconeId}`);
+                emailEventBus.emit(EMAIL_EVENTS.EMAIL_EMBEDDED, { email, pineconeId });
+            }
+        } catch (error) {
+            console.error(`Error handling indexed email for embedding:`, error);
+            emailEventBus.emitEmailError(error as Error, email, 'embedding');
+        }
+    }
+
+
+    public async upsertEmailEmbedding(email: EmailEvent): Promise<string | null> {
+        if (!email.body) {
+            console.warn(`Email with messageId ${email.messageId} has no body, skipping embedding.`);
+            return null;
+        }
+        if (!email.userId) {
+            console.error(`Cannot upsert email to Pinecone without userId. MessageId: ${email.messageId}`);
+            return null;
+        }
+
+        const embeddingText = `Subject: ${email.subject || ''}\nFrom: ${this.formatFromAddress(email.from)}\nBody: ${email.body}`;
+        const embedding = await this.createEmbedding(embeddingText);
+        const index = this.pinecone.index(this.indexName);
+        const userNamespace = String(email.userId);
+        const pineconeId = email.messageId;
+
+        await index.namespace(userNamespace).upsert([
             {
-                id: email.messageId,
+                id: pineconeId,
                 values: embedding,
                 metadata: {
-                    emailId: email.messageId,
-                    subject: email.subject,
-                    body: email.body
+                    sender: this.formatFromAddress(email.from),
+                    subject: email.subject || '[No Subject]',
+                    bodySnippet: (email.body || '').substring(0, 2000),
+                    emailDate: email.date ? email.date.toISOString() : new Date().toISOString(),
+                    messageId: email.messageId,
+                    userId: email.userId,
                 },
             },
         ]);
-        console.log(`Upserted embedding for email ${email.messageId} into namespace: ${userId}`);
+
+        console.log(`Upserted embedding for email ${pineconeId} into namespace: ${userNamespace}`);
+        return pineconeId;
     }
 
-    public async querySimilarEmails(queryText: string, userId: string, topK: number = 5): Promise<any[]> {
+    public async querySimilarEmails(queryText: string, userId: number, topK: number = 5): Promise<any[]> {
         const queryEmbedding = await this.createEmbedding(queryText);
         const index = this.pinecone.index(this.indexName);
+        const userNamespace = String(userId);
 
-        const results = await index.namespace(userId).query({
+        const results = await index.namespace(userNamespace).query({
             vector: queryEmbedding,
             topK,
             includeMetadata: true,
-            // includeValues: true,
         });
 
         return results.matches || [];
+    }
+
+    public async getAutoGeneratedReplies(query: string, userId: number, topK: number = 3): Promise<string[]> {
+        const similarEmails = await this.querySimilarEmails(query, userId, topK);
+
+        if (!similarEmails || similarEmails.length === 0) {
+            console.log('No similar emails found to generate context for suggestions.');
+            return [];
+        }
+
+        const contextForGemini = similarEmails
+            .map(match => {
+                const metadata = match.metadata as any;
+                const subject = metadata.subject || '[No Subject]';
+                const bodySnippet = metadata.bodySnippet || '[No Body]';
+                return `--- Email --- \nSubject: ${subject}\nBody: ${bodySnippet}`;
+            })
+            .join('\n\n');
+
+        const fullContext = `Query: ${query}\n\nSimilar previous emails:\n${contextForGemini}`;
+
+        console.log('\n✅ Context to be sent to Gemini for suggestions:', fullContext);
+
+        const replies = await geminiService.generateReplies(fullContext);
+        return replies;
     }
 }
 

@@ -70,7 +70,7 @@ class ElasticsearchService {
     }
 
     private setupEventListeners() {
-        emailEventBus.on(EMAIL_EVENTS.NEW_EMAIL, this.handleNewEmail.bind(this));
+        // emailEventBus.on(EMAIL_EVENTS.NEW_EMAIL, this.handleNewEmail.bind(this));
         emailEventBus.on(EMAIL_EVENTS.EMAIL_CATEGORIZED, this.handleEmailCategorized.bind(this));
     }
 
@@ -169,39 +169,37 @@ class ElasticsearchService {
     // DOCUMENT OPERATIONS
     // ===================
 
-    async uploadOne(email: EmailEvent, docId?: string): Promise<string> {
+    async uploadOne(email: EmailEvent, docId?: string, categorization?: { category: string; priority: string; tags: string[] }): Promise<string> {
         try {
             const documentId = docId || this.generateDocId(email);
-            const document = this.convertEmailToDocument(email);
+            const document = this.convertEmailToDocument(email, categorization);
 
             const response = await this.client.index({
                 index: this.indexName,
                 id: documentId,
                 body: document,
-                refresh: 'wait_for' // Make sure document is searchable immediately
+                refresh: 'wait_for'
             });
 
-            console.log(`📤 Uploaded email to Elasticsearch: "${email.subject}" (ID: ${documentId})`);
+            console.log(`📝 Indexed document: ${documentId}`);
             return documentId;
         } catch (error) {
-            console.error('Error uploading single email:', error);
+            console.error('Error indexing document:', error);
             throw error;
         }
     }
 
-    async updateOne(docId: string, updates: Partial<EmailDocument>): Promise<void> {
+    public async emailExists(email: EmailEvent): Promise<boolean> {
+        const docId = this.generateDocId(email);
         try {
-            await this.client.update({
+            const exists = await this.client.exists({
                 index: this.indexName,
                 id: docId,
-                doc: updates,
-                refresh: 'wait_for'
             });
-
-            console.log(`📝 Updated document: ${docId}`);
+            return exists;
         } catch (error) {
-            console.error('Error updating document:', error);
-            throw error;
+            console.error(`Error checking for email existence with doc ID ${docId}:`, error);
+            return false;
         }
     }
 
@@ -294,25 +292,25 @@ class ElasticsearchService {
         return `${email.accountEmail}_${email.uid}_${Buffer.from(email.messageId).toString('base64').replace(/[/+=]/g, '_')}`;
     }
 
-    private convertEmailToDocument(email: EmailEvent): EmailDocument {
+    private convertEmailToDocument(email: EmailEvent, categorization?: { category: string; priority: string; tags: string[] }): EmailDocument {
         return {
             accountEmail: email.accountEmail,
             emailType: this.determineEmailType(email),
             subject: email.subject || '[No Subject]',
-            fromAddress: this.extractEmailAddresses(email.from),
-            fromName: this.extractEmailNames(email.from),
+            fromAddress: this.extractEmailAddresses(email.from || []),
+            fromName: this.extractEmailNames(email.from || []),
             toAddress: email.to ? this.extractEmailAddresses(email.to) : null,
             toName: email.to ? this.extractEmailNames(email.to) : null,
             messageId: email.messageId,
-            emailDate: email.date,
+            emailDate: email.date || new Date(),
             body: email.body || '',
             bodyPlain: this.extractPlainText(email.body || ''),
             uid: email.uid,
             flags: email.flags || [],
-            category: null,
-            priority: null,
-            tags: [],
-            isProcessed: false,
+            category: categorization?.category || null,
+            priority: categorization?.priority || null,
+            tags: categorization?.tags || [],
+            isProcessed: !!categorization,
             receivedAt: email.receivedAt,
             createdAt: new Date()
         };
@@ -320,13 +318,13 @@ class ElasticsearchService {
 
     private determineEmailType(email: EmailEvent): 'received' | 'sent' | 'draft' {
         // Check if email is from the account owner (sent email)
-        const fromAddresses = this.extractEmailAddresses(email.from);
+        const fromAddresses = this.extractEmailAddresses(email.from || []);
 
         if (fromAddresses.includes(email.accountEmail)) {
             return 'sent';
         }
 
-        if (email.flags?.includes('\\Draft')) {
+        if (email?.flags?.includes('\\Draft')) {
             return 'draft';
         }
 
@@ -360,27 +358,19 @@ class ElasticsearchService {
     // EVENT HANDLERS
     // ===================
 
-    private async handleNewEmail(email: EmailEvent): Promise<void> {
-        try {
-            await this.uploadOne(email);
-            emailEventBus.emit(EMAIL_EVENTS.EMAIL_INDEXED, { email });
-        } catch (error) {
-            console.error('Error handling new email in Elasticsearch:', error);
-            emailEventBus.emitEmailError(error as Error, email);
-        }
-    }
-
     private async handleEmailCategorized(categorization: any): Promise<void> {
         try {
             const docId = this.generateDocId(categorization.email);
-            await this.updateOne(docId, {
+            await this.uploadOne(categorization.email, docId, {
                 category: categorization.category,
                 priority: categorization.priority,
-                tags: categorization.tags || [],
-                isProcessed: true
+                tags: categorization.tags || []
             });
+            console.log(`✅ Indexed categorized email: "${categorization.email.subject}"`);
+            emailEventBus.emit(EMAIL_EVENTS.EMAIL_INDEXED, { email: categorization.email });
         } catch (error) {
-            console.error('Error updating email categorization:', error);
+            console.error('Error handling categorized email for indexing:', error);
+            emailEventBus.emitEmailError(error as Error, categorization.email);
         }
     }
 }
