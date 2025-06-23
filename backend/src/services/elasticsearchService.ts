@@ -194,9 +194,7 @@ class ElasticsearchService {
             await this.client.update({
                 index: this.indexName,
                 id: docId,
-                body: {
-                    doc: updates
-                },
+                doc: updates,
                 refresh: 'wait_for'
             });
 

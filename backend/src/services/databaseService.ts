@@ -25,7 +25,7 @@ class DatabaseService {
         const hashedPassword = await bcrypt.hash(newUser.password, saltRounds);
         const userToInsert = { ...newUser, password: hashedPassword };
 
-        const [user] = await this.db.insert(usersTable).values(userToInsert).returning();
+        const [user] = await this.db.insert(usersTable).values(userToInsert).returning() as User[];
         if (!user) {
             throw new Error("Failed to create user.");
         }
@@ -62,7 +62,7 @@ class DatabaseService {
         const encryptedPassword = encryptionService.encrypt(newAccount.account_pass);
         const accountToInsert = { ...newAccount, account_pass: encryptedPassword };
 
-        const [account] = await this.db.insert(imapAccounts).values(accountToInsert).returning();
+        const [account] = await this.db.insert(imapAccounts).values(accountToInsert).returning() as ImapAccount[];
         if (!account) {
             throw new Error("Failed to create IMAP account.");
         }
