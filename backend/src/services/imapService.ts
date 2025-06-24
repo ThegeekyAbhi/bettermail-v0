@@ -73,6 +73,28 @@ class ImapService {
             this.stopListenerForAccount(email);
         }
     }
+
+    public async testConnection(account: Omit<ImapAccount, 'id' | 'user_id'>): Promise<boolean> {
+        const client = new ImapFlow({
+            host: account.imap_host,
+            port: account.user_port,
+            secure: account.tls,
+            auth: {
+                user: account.account_mail,
+                pass: account.account_pass,
+            },
+            logger: false,
+        });
+
+        try {
+            await client.connect();
+            await client.logout();
+            return true;
+        } catch (err) {
+            console.error(`IMAP connection test failed for ${account.account_mail}:`, err);
+            return false;
+        }
+    }
 }
 
 export const imapService = new ImapService();

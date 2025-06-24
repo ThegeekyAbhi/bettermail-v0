@@ -1,0 +1,1 @@
+ALTER TABLE "imapAccounts" DROP CONSTRAINT "unique_user";
