@@ -283,6 +283,26 @@ class ElasticsearchService {
         }
     }
 
+    public async searchEmails(query: string, from: number = 0, size: number = 10): Promise<any[]> {
+        if (!this.isInitialized) {
+            throw new Error("Elasticsearch service is not initialized.");
+        }
+
+        try {
+            const response = await this.client.search({
+                index: this.indexName,
+                q: query, // Use the 'q' parameter for query_string queries
+                from: from,
+                size: size,
+            });
+
+            return response.hits.hits.map((hit: any) => hit._source);
+        } catch (error) {
+            console.error('Error searching emails in Elasticsearch:', error);
+            throw error;
+        }
+    }
+
 
     // ===================
     // PRIVATE HELPER METHODS

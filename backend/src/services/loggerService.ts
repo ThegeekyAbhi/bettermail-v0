@@ -1,4 +1,4 @@
-import { emailEventBus, EMAIL_EVENTS, type EmailEvent, type EmailCategorization } from '../events/emailEventBus';
+import { emailEventBus, EMAIL_EVENTS, type EmailEvent, type CategorizedEmailEvent, type EmailErrorEvent } from '../events/emailEventBus';
 
 class LoggerService {
     private isInitialized = false;
@@ -14,11 +14,8 @@ class LoggerService {
         // Listen for email categorization
         emailEventBus.on(EMAIL_EVENTS.EMAIL_CATEGORIZED, this.handleEmailCategorized.bind(this));
 
-        // Listen for email saved events
-        emailEventBus.on(EMAIL_EVENTS.EMAIL_SAVED, this.handleEmailSaved.bind(this));
-
         // Listen for errors
-        emailEventBus.on(EMAIL_EVENTS.EMAIL_ERROR, this.handleEmailError.bind(this));
+        emailEventBus.on(EMAIL_EVENTS.EMAIL_PROCESSING_ERROR, this.handleEmailError.bind(this));
     }
 
     initialize(): void {
@@ -45,8 +42,8 @@ class LoggerService {
         console.log('============================\n');
     }
 
-    private handleEmailCategorized(categorization: EmailCategorization): void {
-        console.log(`🏷️  Email categorized: "${categorization.email.subject}" → ${categorization.category} (confidence: ${categorization.confidence})`);
+    private handleEmailCategorized(categorization: CategorizedEmailEvent): void {
+        console.log(`🏷️  Email categorized: "${categorization.email.subject}" → ${categorization.category}`);
 
         if (categorization.tags && categorization.tags.length > 0) {
             console.log(`   Tags: ${categorization.tags.join(', ')}`);
@@ -57,17 +54,14 @@ class LoggerService {
         }
     }
 
-    private handleEmailSaved(data: { email: EmailEvent; databaseId: number }): void {
-        console.log(`💾 Email saved to database: "${data.email.subject}" (ID: ${data.databaseId})`);
-    }
-
-    private handleEmailError(data: { error: Error; emailData?: Partial<EmailEvent> }): void {
+    private handleEmailError(data: EmailErrorEvent): void {
         console.error('❌ Email Processing Error:');
+        console.error(`   Stage: ${data.stage}`);
         console.error(`   Error: ${data.error.message}`);
 
-        if (data.emailData) {
-            console.error(`   Email: ${data.emailData.subject || '[Unknown Subject]'}`);
-            console.error(`   Account: ${data.emailData.accountEmail || '[Unknown Account]'}`);
+        if (data.email) {
+            console.error(`   Email: ${data.email.subject || '[Unknown Subject]'}`);
+            console.error(`   Account: ${data.email.accountEmail || '[Unknown Account]'}`);
         }
 
         if (process.env.NODE_ENV === 'development') {

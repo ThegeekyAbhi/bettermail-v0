@@ -10,7 +10,7 @@ async function testPinecone() {
         console.log('\n--- Testing Pinecone Service ---');
         await pineconeService.initialize();
 
-        const testUserId = 'user-jane-doe';
+        const testUserId = 48;
 
         // // 1. Upsert all test emails
         // console.log('Upserting test emails...');

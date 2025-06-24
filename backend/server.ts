@@ -24,7 +24,7 @@ app.get('/', (req: Request, res: Response) => {
 })
 
 const startServer = async () => {
-    await serviceManager.initializeServices();
+    await serviceManager.initialize();
 
     // Start email sync for hardcoded user ID 11
     console.log('🔄 Starting email sync for user 11...');

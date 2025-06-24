@@ -21,7 +21,7 @@ class ImapService {
         try {
             await client.connect();
             console.log(`IMAP connection successful for ${account.account_mail}`);
-            await syncEmails(client, account.account_mail, account.user_id.toString());
+            await syncEmails(client, account.account_mail, account.user_id);
         } catch (err) {
             console.error(`Failed to sync emails for ${account.account_mail}:`, err);
         } finally {
@@ -52,7 +52,7 @@ class ImapService {
             await client.connect();
             console.log(`IMAP connection successful for ${account.account_mail}`);
             // The listenForNewEmails function will start the IDLE command
-            listenForNewEmails(client, account.account_mail, account.user_id.toString());
+            listenForNewEmails(client, account.account_mail, account.user_id);
         } catch (err) {
             console.error(`Failed to connect or start listener for ${account.account_mail}:`, err);
         }

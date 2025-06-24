@@ -66,7 +66,7 @@ class PineconeService {
             return 'Unknown Sender';
         }
         const sender = from[0];
-        return sender.name ? `${sender.name} <${sender.address}>` : sender.address;
+        return sender?.name ? `${sender?.name} <${sender?.address}>` : sender?.address || '';
     }
 
     private async handleEmailIndexed({ email }: IndexedEmailEvent): Promise<void> {
@@ -149,12 +149,23 @@ class PineconeService {
 
         const contextForGemini = similarEmails
             .map(match => {
-                const metadata = match.metadata as any;
+                // Safely handle cases where metadata or its properties might be undefined.
+                if (!match.metadata) {
+                    return null;
+                }
+                const metadata = match.metadata as { sender?: string, subject?: string, bodySnippet?: string };
+                const sender = metadata.sender || 'Unknown Sender';
                 const subject = metadata.subject || '[No Subject]';
                 const bodySnippet = metadata.bodySnippet || '[No Body]';
-                return `--- Email --- \nSubject: ${subject}\nBody: ${bodySnippet}`;
+                return `--- Email ---\nFrom: ${sender}\nSubject: ${subject}\nBody: ${bodySnippet}`;
             })
+            .filter(Boolean) // Filter out any null entries from the map.
             .join('\n\n');
+
+        if (!contextForGemini) {
+            console.log('No valid metadata found in similar emails to generate context for suggestions.');
+            return [];
+        }
 
         const fullContext = `Query: ${query}\n\nSimilar previous emails:\n${contextForGemini}`;
 

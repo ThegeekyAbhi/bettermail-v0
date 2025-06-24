@@ -42,6 +42,11 @@ class DatabaseService {
         return user;
     }
 
+    async getAllUserIds(): Promise<number[]> {
+        const results = await this.db.select({ id: usersTable.id }).from(usersTable);
+        return results.map(r => r.id);
+    }
+
     async verifyPassword(email: string, plainTextPassword: string): Promise<boolean> {
         const user = await this.getUserByEmail(email);
         if (!user) {
