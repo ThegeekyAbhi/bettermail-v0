@@ -12,10 +12,11 @@ class PineconeService {
     private dimension = 768;
 
     constructor() {
-        if (!process.env.PINECONE_HOST) {
-            throw new Error('PINECONE_HOST must be set in the environment.');
+        const pineconeApiKey = process.env.PINE_CONE_API;
+        if (!pineconeApiKey) {
+            throw new Error('PINE_CONE_API must be set in the environment.');
         }
-        this.pinecone = new Pinecone();
+        this.pinecone = new Pinecone({ apiKey: pineconeApiKey });
         this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
         this.embeddingModel = this.genAI.getGenerativeModel({ model: "embedding-001" });
         this.setupEventListeners();

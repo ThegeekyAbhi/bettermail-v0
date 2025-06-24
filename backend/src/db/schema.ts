@@ -21,4 +21,12 @@ export const imapAccounts = pgTable("imapAccounts", {
     tls: boolean().notNull()
 }, (table) => ({
     userIdIdx: index("user_id_idx").on(table.user_id),
-}))
+}));
+
+export const userWebhooks = pgTable("userWebhooks", {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    user_id: integer().notNull().references(() => usersTable.id),
+    webhook_url: text().notNull(),
+}, (table) => ({
+    userIdIdx: index("webhook_user_id_idx").on(table.user_id),
+}));

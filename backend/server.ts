@@ -4,6 +4,8 @@ import dotenv from 'dotenv'
 import { getDb } from './src/db/dbConnection';
 import userRouter from './src/routes/users.routes';
 import imapRouter from './src/routes/imap.routes';
+import emailRouter from './src/routes/email.routes'
+import { serviceManager } from './src/services/serviceManager';
 
 dotenv.config()
 
@@ -16,6 +18,7 @@ app.use(express.json());
 
 app.use('/user', userRouter);
 app.use('/imap', imapRouter);
+app.use('/email', emailRouter);
 
 app.get('/', (req: Request, res: Response) => {
     try {
@@ -26,7 +29,12 @@ app.get('/', (req: Request, res: Response) => {
     res.json({ message: "Server is running!" });
 })
 
+// Initialize all services before starting the server
+const main = (async () => {
+    await serviceManager.initialize();
+    app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+});
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-})
+main();
