@@ -2,6 +2,7 @@ import express, { type Request, type Response } from 'express';
 import { registerUserSchema, loginUserSchema } from '../ValidationSchema/user.validation';
 import { databaseService } from '../services/databaseService';
 import { authService } from '../services/authService';
+import { authMiddleware } from '../middlewares/auth.middleware';
 
 const router = express.Router();
 
@@ -91,5 +92,45 @@ router.post("/login", async (req: Request, res: Response) => {
         return;
     }
 });
+
+// Add a webhook URL for the authenticated user
+router.post('/webhook', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    const { webhook_url } = req.body;
+    if (!webhook_url) {
+        res.status(400).json({ message: 'webhook_url is required.' });
+        return;
+    }
+    try {
+        await databaseService.addUserWebhook(userId, webhook_url);
+        res.status(201).json({ message: 'Webhook URL added successfully.' });
+        return;
+    } catch (error) {
+        console.error('Error adding webhook URL:', error);
+        res.status(500).json({ message: 'Failed to add webhook URL.' });
+        return;
+    }
+});
+
+// Delete a webhook URL for the authenticated user
+router.delete('/webhook', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    const { webhook_url } = req.body;
+    if (!webhook_url) {
+        res.status(400).json({ message: 'webhook_url is required.' });
+        return;
+    }
+    try {
+        await databaseService.deleteUserWebhook(userId, webhook_url);
+        res.json({ message: 'Webhook URL deleted successfully.' });
+        return;
+    } catch (error) {
+        console.error('Error deleting webhook URL:', error);
+        res.status(500).json({ message: 'Failed to delete webhook URL.' });
+        return;
+    }
+});
+
+
 
 export default router;

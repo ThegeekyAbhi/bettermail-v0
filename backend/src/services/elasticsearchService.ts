@@ -303,6 +303,15 @@ class ElasticsearchService {
         }
     }
 
+    /**
+     * Raw search for emails (for advanced queries from routes).
+     */
+    async searchEmailsRaw(params: any): Promise<any> {
+        if (!this.isInitialized) {
+            throw new Error("Elasticsearch service is not initialized.");
+        }
+        return this.client.search(params);
+    }
 
     // ===================
     // PRIVATE HELPER METHODS
@@ -334,15 +343,6 @@ class ElasticsearchService {
             receivedAt: email.receivedAt,
             createdAt: new Date()
         };
-    }
-
-    private determineEmailType(email: EmailEvent): 'received' | 'sent' | 'draft' {
-        // Check if email is from the account owner (sent email)
-        const fromAddresses = this.extractEmailAddresses(email.from || []);
-
-        if (fromAddresses.includes(email.accountEmail)) {
-            return 'sent';
-        }
 
         if (email?.flags?.includes('\\Draft')) {
             return 'draft';

@@ -1,6 +1,6 @@
 import { dbInstance } from '../db/dbConnection';
-import { usersTable, imapAccounts } from '../db/schema';
-import { eq } from 'drizzle-orm';
+import { usersTable, imapAccounts, userWebhooks } from '../db/schema';
+import { and, eq } from 'drizzle-orm';
 import type { NewUser, User, NewImapAccount, ImapAccount } from '../types';
 import { encryptionService } from './encryptionService';
 import * as bcrypt from 'bcrypt';
@@ -111,6 +111,29 @@ class DatabaseService {
 
     async deleteImapAccount(id: number): Promise<void> {
         await this.db.delete(imapAccounts).where(eq(imapAccounts.id, id));
+    }
+
+    // ===================
+    // WEBHOOK OPERATIONS
+    // ===================
+
+    async addUserWebhook(userId: number, webhookUrl: string): Promise<void> {
+        await this.db.insert(userWebhooks).values({ user_id: userId, webhook_url: webhookUrl });
+    }
+
+    async deleteUserWebhook(userId: number, webhookUrl: string): Promise<void> {
+        await this.db.delete(userWebhooks)
+            .where(
+                and(
+                    eq(userWebhooks.user_id, userId),
+                    eq(userWebhooks.webhook_url, webhookUrl)
+                )
+            );
+    }
+
+    async getUserWebhooks(userId: number): Promise<string[]> {
+        const webhooks = await this.db.select().from(userWebhooks).where(eq(userWebhooks.user_id, userId));
+        return webhooks.map(w => w.webhook_url);
     }
 }
 

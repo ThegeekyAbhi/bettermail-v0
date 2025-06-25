@@ -114,5 +114,77 @@ router.post('/categorize', authMiddleware, async (req, res) => {
     }
 });
 
-/**@todo #  : send emails using nodemail  */
+// List emails for a user with pagination and optional filters (Elasticsearch)
+router.get('/list', authMiddleware, async (req, res) => {
+    const userId = req.user!.id;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
+    const accountId = req.query.accountId as string | undefined;
+    const folder = req.query.folder as string | undefined;
+    const search = req.query.search as string | undefined;
+    try {
+        // Compose the search query for Elasticsearch
+        const esQuery: any = {
+            bool: {
+                must: [
+                    { term: { userId: String(userId) } }
+                ],
+                filter: []
+            }
+        };
+        if (accountId) esQuery.bool.filter.push({ term: { accountId } });
+        if (folder) esQuery.bool.filter.push({ term: { folder } });
+        if (search) esQuery.bool.must.push({
+            multi_match: {
+                query: search,
+                fields: ['subject', 'body', 'fromAddress', 'toAddress', 'cc', 'bcc']
+            }
+        });
+        const from = (page - 1) * limit;
+        const results = await elasticsearchService.searchEmailsRaw({
+            index: process.env.ELASTICSEARCH_INDEX,
+            from,
+            size: limit,
+            body: { query: esQuery }
+        });
+        const emails = results.hits.hits.map((hit: any) => ({ id: hit._id, ...hit._source }));
+        const total = typeof results.hits.total === 'object' && results.hits.total !== null
+            ? results.hits.total.value
+            : (typeof results.hits.total === 'number' ? results.hits.total : 0);
+        res.json({ emails, total });
+        return;
+    } catch (error) {
+        console.error('Error listing emails:', error);
+        res.status(500).json({ message: 'Failed to list emails.' });
+        return;
+    }
+});
+
+// Get email details by ID (Elasticsearch)
+router.get('/:id', authMiddleware, async (req, res) => {
+    const userId = req.user!.id;
+    const emailId = req.params.id;
+    try {
+        const result = await elasticsearchService.client.get({
+            index: 'emails',
+            id: emailId
+        });
+        const source = result._source as { userId: string } | undefined;
+        if (!result.found || !source || source.userId !== String(userId)) {
+            res.status(404).json({ message: 'Email not found.' });
+            return;
+        }
+        res.json({ email: { id: result._id, ...source } });
+        return;
+    } catch (error: any) {
+        if (error?.meta && error?.meta?.statusCode === 404) {
+            res.status(404).json({ message: 'Email not found.' });
+        } else {
+            console.error('Error fetching email details:', error);
+            res.status(500).json({ message: 'Failed to fetch email details.' });
+        }
+        return;
+    }
+});
+
 export default router;
