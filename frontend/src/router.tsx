@@ -1,46 +1,26 @@
-// src/router.tsx
 import {
     createRouter,
-    Route,
-    RootRoute,
+    createRoute,
+    createRootRoute,
+    Outlet,
 } from '@tanstack/react-router';
-import { Outlet } from '@tanstack/react-router';
-import Home from './pages/Home';
-import About from './pages/About';
-import { NavbarDemo } from './components/navbar';
+import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
+import ResizableNavbarDemo from './components/ui/resizable-navbar-demo';
 
-// Define a root route with layout
-const rootRoute = new RootRoute({
+const rootRoute = createRootRoute({
     component: () => (
-
-        <NavbarDemo >
-            <Outlet />
-        </NavbarDemo>
-    ), // Renders navbar and children here
+        <>
+            <ResizableNavbarDemo >
+                <Outlet />
+            </ResizableNavbarDemo>
+        </>
+    ),
 });
 
-// Child routes
-const homeRoute = new Route({
-    getParentRoute: () => rootRoute,
-    path: '/',
-    component: Home,
-});
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage });
+const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: AboutPage });
 
-const aboutRoute = new Route({
-    getParentRoute: () => rootRoute,
-    path: 'about',
-    component: About,
-});
-
-// Build the full route tree
 const routeTree = rootRoute.addChildren([homeRoute, aboutRoute]);
 
-// Create router instance
 export const router = createRouter({ routeTree });
-
-// Optional: declare router type globally
-declare module '@tanstack/react-router' {
-    interface Register {
-        router: typeof router;
-    }
-}
