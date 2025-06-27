@@ -1,96 +1,80 @@
-"use client";
+import React, { useState } from "react";
 import {
     Navbar,
     NavBody,
     NavItems,
     MobileNav,
-    NavbarLogo,
-    NavbarButton,
     MobileNavHeader,
-    MobileNavToggle,
     MobileNavMenu,
-} from "@/components/ui/resizable-navbar";
-import type { ReactNode } from "@tanstack/react-router";
-import { useState } from "react";
+    MobileNavToggle,
+    NavbarLogo,
+    NavbarButton
+} from "./resizable-navbar";
+import { ModeToggle } from "./mode-toggle";
 
-export default function NavbarDemo({ children }: ReactNode) {
+const NavbarDemo = ({ children }: { children: React.ReactNode }) => {
+    const [isOpen, setIsOpen] = useState(false);
+
     const navItems = [
         {
-            name: "Features",
-            link: "#features",
+            name: "Home",
+            link: "/",
         },
         {
-            name: "Pricing",
-            link: "#pricing",
-        },
-        {
-            name: "Contact",
-            link: "#contact",
+            name: "About",
+            link: "/about",
         },
     ];
 
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
     return (
-        <div className="relative w-full">
+        <>
             <Navbar>
-                {/* Desktop Navigation */}
                 <NavBody>
                     <NavbarLogo />
                     <NavItems items={navItems} />
-                    <div className="flex items-center gap-4">
-                        <NavbarButton variant="secondary">Login</NavbarButton>
-                        <NavbarButton variant="primary">Book a call</NavbarButton>
+                    <div className="relative  z-20 flex items-center justify-end gap-2">
+                        <ModeToggle />
+                        <NavbarButton variant="primary">
+                            Get Started
+                        </NavbarButton>
                     </div>
                 </NavBody>
 
-                {/* Mobile Navigation */}
                 <MobileNav>
                     <MobileNavHeader>
                         <NavbarLogo />
-                        <MobileNavToggle
-                            isOpen={isMobileMenuOpen}
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        />
+                        <div className="flex items-center gap-2">
+                            <ModeToggle />
+                            <MobileNavToggle
+                                isOpen={isOpen}
+                                onClick={() => setIsOpen(!isOpen)}
+                            />
+                        </div>
                     </MobileNavHeader>
-
-                    <MobileNavMenu
-                        isOpen={isMobileMenuOpen}
-                        onClose={() => setIsMobileMenuOpen(false)}
-                    >
-                        {navItems.map((item, idx) => (
-                            <a
-                                key={`mobile-link-${idx}`}
-                                href={item.link}
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                className="relative text-neutral-600 dark:text-neutral-300"
-                            >
-                                <span className="block">{item.name}</span>
-                            </a>
-                        ))}
-                        <div className="flex w-full flex-col gap-4">
-                            <NavbarButton
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                variant="primary"
-                                className="w-full"
-                            >
-                                Login
-                            </NavbarButton>
-                            <NavbarButton
-                                onClick={() => setIsMobileMenuOpen(false)}
-                                variant="primary"
-                                className="w-full"
-                            >
-                                Book a call
+                    <MobileNavMenu isOpen={isOpen} onClose={() => setIsOpen(false)}>
+                        <div className="flex flex-col space-y-4 w-full">
+                            {navItems.map((item, idx) => (
+                                <a
+                                    key={`mobile-${idx}`}
+                                    href={item.link}
+                                    className="w-full px-4 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    {item.name}
+                                </a>
+                            ))}
+                            <NavbarButton className="mt-4 w-full">
+                                Get Started
                             </NavbarButton>
                         </div>
                     </MobileNavMenu>
                 </MobileNav>
             </Navbar>
-            <div className="container mx-auto ">
+            <div className="container mx-auto px-4 pt-0">
                 {children}
             </div>
-
-            {/* Navbar */}
-        </div>
+        </>
     );
+};
+
+export default NavbarDemo;
