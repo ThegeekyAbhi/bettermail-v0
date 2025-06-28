@@ -7,10 +7,10 @@ import {
     MobileNavHeader,
     MobileNavMenu,
     MobileNavToggle,
-    NavbarLogo,
     NavbarButton
 } from "./resizable-navbar";
 import { ModeToggle } from "./mode-toggle";
+import { Mail } from "lucide-react";
 
 const NavbarDemo = ({ children }: { children: React.ReactNode }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -30,7 +30,10 @@ const NavbarDemo = ({ children }: { children: React.ReactNode }) => {
         <>
             <Navbar>
                 <NavBody>
-                    <NavbarLogo />
+                    {/* Email Icon instead of NavbarLogo */}
+                    <span className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 mr-2">
+                        <Mail className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+                    </span>
                     <NavItems items={navItems} />
                     <div className="relative  z-20 flex items-center justify-end gap-2">
                         <ModeToggle />
@@ -42,7 +45,10 @@ const NavbarDemo = ({ children }: { children: React.ReactNode }) => {
 
                 <MobileNav>
                     <MobileNavHeader>
-                        <NavbarLogo />
+                        {/* Email Icon instead of NavbarLogo */}
+                        <span className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 mr-2">
+                            <Mail className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+                        </span>
                         <div className="flex items-center gap-2">
                             <ModeToggle />
                             <MobileNavToggle
