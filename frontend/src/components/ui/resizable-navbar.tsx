@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Mail } from "lucide-react";
 import {
   motion,
   AnimatePresence,
@@ -231,10 +231,12 @@ export const NavbarLogo = () => {
       href="#"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal"
     >
-      <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center">
-        <span className="text-white font-bold text-sm">B</span>
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900">
+        <Mail className="h-5 w-5 text-blue-600 dark:text-blue-300" />
       </div>
-      <span className="font-medium text-slate-900 dark:text-slate-100">BetterMail</span>
+      <span className="font-medium text-slate-900 dark:text-slate-100">
+        BetterMail
+      </span>
     </a>
   );
 };

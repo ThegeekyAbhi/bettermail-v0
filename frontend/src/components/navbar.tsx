@@ -11,8 +11,14 @@ import {
     MobileNavMenu,
 } from "@/components/ui/resizable-navbar";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ThemeToggle } from "./ui/theme-toggle";
 
-export function NavbarDemo() {
+type NavbarDemoProps = {
+    children?: React.ReactNode;
+};
+
+export function NavbarDemo({ children }: NavbarDemoProps) {
     const navItems = [
         {
             name: "Features",
@@ -38,8 +44,13 @@ export function NavbarDemo() {
                     <NavbarLogo />
                     <NavItems items={navItems} />
                     <div className="flex items-center gap-4">
-                        <NavbarButton variant="secondary">Login</NavbarButton>
-                        <NavbarButton variant="primary">Book a call</NavbarButton>
+                        <ThemeToggle />
+                        <NavbarButton as={Link} to="/login" variant="secondary">
+                            Login
+                        </NavbarButton>
+                        <NavbarButton as={Link} to="/signup" variant="primary">
+                            Sign Up
+                        </NavbarButton>
                     </div>
                 </NavBody>
 
@@ -47,10 +58,13 @@ export function NavbarDemo() {
                 <MobileNav>
                     <MobileNavHeader>
                         <NavbarLogo />
-                        <MobileNavToggle
-                            isOpen={isMobileMenuOpen}
-                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        />
+                        <div className="flex items-center gap-4">
+                            <ThemeToggle />
+                            <MobileNavToggle
+                                isOpen={isMobileMenuOpen}
+                                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            />
+                        </div>
                     </MobileNavHeader>
 
                     <MobileNavMenu
@@ -67,26 +81,31 @@ export function NavbarDemo() {
                                 <span className="block">{item.name}</span>
                             </a>
                         ))}
-                        <div className="flex w-full flex-col gap-4">
+                        <div className="flex w-full flex-col gap-4 pt-4">
                             <NavbarButton
+                                as={Link}
+                                to="/login"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                variant="primary"
+                                variant="secondary"
                                 className="w-full"
                             >
                                 Login
                             </NavbarButton>
                             <NavbarButton
+                                as={Link}
+                                to="/signup"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 variant="primary"
                                 className="w-full"
                             >
-                                Book a call
+                                Sign Up
                             </NavbarButton>
                         </div>
                     </MobileNavMenu>
                 </MobileNav>
             </Navbar>
-            <DummyContent />
+            {/* <DummyContent /> */}
+            {children}
 
             {/* Navbar */}
         </div>

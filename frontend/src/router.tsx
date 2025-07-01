@@ -10,6 +10,7 @@ import Navbar from './components/ui/resizable-navbar-demo';
 
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/login';
+// import SignupPage from './pages/SignupPage';
 import HomePage from './pages/HomePage';
 
 // Root layout wrapper
@@ -32,6 +33,11 @@ const loginRoute = createRoute({
     path: '/login',
     component: LoginPage,
 });
+// const signupRoute = createRoute({
+//     getParentRoute: () => Root,
+//     path: '/signup',
+//     component: SignupPage,
+// });
 
 // App (protected) layout route
 const appLayoutRoute = createRoute({
@@ -49,7 +55,7 @@ const appLayoutRoute = createRoute({
 // Protected routes
 const homeRoute = createRoute({
     getParentRoute: () => appLayoutRoute,
-    path: '/home',
+    path: '/',
     component: HomePage,
 });
 
