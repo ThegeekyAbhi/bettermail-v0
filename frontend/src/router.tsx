@@ -9,9 +9,9 @@ import { ThemeProvider } from './components/providers/theme-provider';
 import Navbar from './components/ui/resizable-navbar-demo';
 
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/login';
-// import SignupPage from './pages/SignupPage';
+import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
+import SignupPage from './pages/SignupPage';
 
 // Root layout wrapper
 const Root = createRootRoute({
@@ -33,11 +33,11 @@ const loginRoute = createRoute({
     path: '/login',
     component: LoginPage,
 });
-// const signupRoute = createRoute({
-//     getParentRoute: () => Root,
-//     path: '/signup',
-//     component: SignupPage,
-// });
+const signupRoute = createRoute({
+    getParentRoute: () => Root,
+    path: '/signup',
+    component: SignupPage,
+});
 
 // App (protected) layout route
 const appLayoutRoute = createRoute({
@@ -60,7 +60,7 @@ const homeRoute = createRoute({
 });
 
 // Build route tree
-Root.addChildren([landingRoute, loginRoute, appLayoutRoute]);
+Root.addChildren([landingRoute, loginRoute, signupRoute, appLayoutRoute]);
 appLayoutRoute.addChildren([homeRoute]);
 
 // Custom NotFound component

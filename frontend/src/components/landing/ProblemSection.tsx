@@ -64,16 +64,16 @@ const ProblemSection = () => {
                         >
                             <MagicCard
                                 className="group h-full flex flex-col items-start text-left p-0 bg-white/10 dark:bg-black/10 rounded-2xl backdrop-blur-lg border border-white/20 dark:border-white/10"
-                                gradientFrom="#f87171"
-                                gradientTo="#dc2626"
+                                gradientFrom="#3b82f6"
+                                gradientTo="#60a5fa"
                                 gradientOpacity={0.15}
                             >
                                 <div className="w-full h-full p-6 rounded-xl transition-all duration-300">
                                     <GridPattern width={40} height={40} x={-1} y={-1} className="absolute inset-0 h-full w-full fill-black/10 dark:fill-white/10 stroke-black/20 dark:stroke-white/20 [mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    <div className="mb-5 p-3 inline-block rounded-full bg-red-500/10 border border-red-500/20 transition-transform duration-300 group-hover:scale-110">
-                                        <problem.icon className="w-6 h-6 text-red-600 dark:text-red-400" />
+                                    <div className="mb-5 p-3 inline-block rounded-full bg-blue-500/10 border border-blue-500/20 transition-transform duration-300 group-hover:scale-110">
+                                        <problem.icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                                     </div>
-                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-3 transition-colors duration-300 group-hover:text-red-600 dark:group-hover:text-red-400">
+                                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-3 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                                         {problem.stat}
                                     </h3>
                                     <p className="font-medium text-slate-700 dark:text-slate-300 mb-2 text-base flex-grow">

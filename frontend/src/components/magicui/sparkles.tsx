@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -22,40 +22,54 @@ export const SparklesCore = (props: {
         particleDensity = 1200,
         particleColor = "#FFFFFF",
     } = props;
-    const [sparkles, setSparkles] = useState<any[]>([]);
-    const [canvasSize, setCanvasSize] = useState<{ w: number; h: number } | null>(
-        null
-    );
+
+    const sparklesRef = useRef<any[]>([]);
+    const [canvasSize, setCanvasSize] = useState<{ w: number; h: number }>({
+        w: typeof window !== "undefined" ? window.innerWidth : 1000,
+        h: typeof window !== "undefined" ? window.innerHeight : 1000,
+    });
+
+    const createSparkle = (size: { w: number; h: number }) => {
+        return {
+            x: Math.random() * size.w,
+            y: Math.random() * size.h,
+            vx: Math.random() * 0.4 - 0.2,
+            vy: Math.random() * 0.4 - 0.2,
+            radius: Math.random() * (maxSize - minSize) + minSize,
+            alpha: Math.random() * 0.5 + 0.5,
+        };
+    };
 
     useEffect(() => {
+        // Initialize sparkles
+        const initialSparkles = [];
+        for (let i = 0; i < particleDensity; i++) {
+            initialSparkles.push(createSparkle(canvasSize));
+        }
+        sparklesRef.current = initialSparkles;
+
         const canvas = document.getElementById(id) as HTMLCanvasElement;
+        if (!canvas) return;
+
         const context = canvas.getContext("2d");
         if (!context) return;
 
         const setCanvasDimensions = () => {
             const w = window.innerWidth;
             const h = window.innerHeight;
-            setCanvasSize({ w, h });
             canvas.width = w;
             canvas.height = h;
+            setCanvasSize({ w, h });
         };
 
         setCanvasDimensions();
         window.addEventListener("resize", setCanvasDimensions);
 
-        const initSparkles = () => {
-            const newSparkles = [];
-            for (let i = 0; i < particleDensity; i++) {
-                newSparkles.push(createSparkle(canvasSize || { w: 0, h: 0 }));
-            }
-            setSparkles(newSparkles);
-        };
-
-        initSparkles();
-
         const animate = () => {
+            if (!context || !canvas) return;
             context.clearRect(0, 0, canvas.width, canvas.height);
-            for (const sparkle of sparkles) {
+
+            for (const sparkle of sparklesRef.current) {
                 sparkle.x += sparkle.vx;
                 sparkle.y += sparkle.vy;
 
@@ -77,18 +91,7 @@ export const SparklesCore = (props: {
             window.removeEventListener("resize", setCanvasDimensions);
             cancelAnimationFrame(animationFrame);
         };
-    }, [id, particleDensity, particleColor, minSize, maxSize, canvasSize]);
-
-    const createSparkle = (size: { w: number; h: number }) => {
-        return {
-            x: Math.random() * size.w,
-            y: Math.random() * size.h,
-            vx: Math.random() * 0.4 - 0.2,
-            vy: Math.random() * 0.4 - 0.2,
-            radius: Math.random() * (maxSize - minSize) + minSize,
-            alpha: Math.random() * 0.5 + 0.5,
-        };
-    };
+    }, [id, particleDensity, particleColor, minSize, maxSize]);
 
     return (
         <motion.div
