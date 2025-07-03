@@ -123,6 +123,7 @@ router.get('/list', authMiddleware, async (req: Request, res: Response) => {
     const accountId = req.query.accountId as string | undefined;
     const folder = req.query.folder as string | undefined;
     const search = req.query.search as string | undefined;
+    const cursor = req.query.cursor as string | undefined; // For infinite scroll
 
 
     if (accountId) {
@@ -154,21 +155,40 @@ router.get('/list', authMiddleware, async (req: Request, res: Response) => {
                 // filter: []
             }
         };
+
+        // Add cursor-based filtering for infinite scroll
+        if (cursor) {
+            esQuery.bool.must.push({
+                range: {
+                    emailDate: {
+                        lt: cursor // Get emails older than cursor
+                    }
+                }
+            });
+        }
+
         // if (accountId) esQuery.bool.filter.push({ term: { accountId } });
         // if (folder) esQuery.bool.filter.push({ term: { folder } });
-        // if (search) esQuery.bool.must.push({
-        //     multi_match:
-        // {
-        //         query: search,
-        //         fields: ['subject', 'body', 'fromAddress', 'toAddress', 'cc', 'bcc']
-        //     }
-        // });
-        const from = (page - 1) * limit;
+        if (search) {
+            esQuery.bool.must.push({
+                multi_match: {
+                    query: search,
+                    fields: ['subject', 'body', 'fromAddress', 'toAddress', 'cc', 'bcc']
+                }
+            });
+        }
+
+        const from = cursor ? 0 : (page - 1) * limit; // Reset from for cursor-based pagination
         const results = await elasticsearchService.searchEmailsRaw({
             index: process.env.ELASTICSEARCH_INDEX,
             from,
             size: limit,
-            body: { query: esQuery }
+            body: {
+                query: esQuery,
+                sort: [
+                    { emailDate: { order: "desc" } } // Sort by date descending for infinite scroll
+                ]
+            }
         });
 
         console.log("Got results from elasticsearch: ", results);
@@ -177,7 +197,18 @@ router.get('/list', authMiddleware, async (req: Request, res: Response) => {
         const total = typeof results.hits.total === 'object' && results.hits.total !== null
             ? results.hits.total.value
             : (typeof results.hits.total === 'number' ? results.hits.total : 0);
-        res.json({ emails, total });
+
+        // Get the cursor for next page (last email's date)
+        const nextCursor = emails.length > 0 ? emails[emails.length - 1].emailDate : null;
+        const hasMore = emails.length === limit; // Has more if we got a full page
+
+        res.json({
+            emails,
+            total,
+            nextCursor,
+            hasMore,
+            page: cursor ? undefined : page // Only include page for traditional pagination
+        });
         return;
     } catch (error) {
         console.error('Error listing emails:', error);
@@ -199,21 +230,36 @@ router.get('/preview/:id', authMiddleware, async (req: Request, res: Response) =
     }
     try {
         const result = await elasticsearchService.client.get({
-            index: 'emails',
+            index: process.env.ELASTICSEARCH_INDEX!,
             id: emailId as string
         });
 
-        console.log("Got result as : 🔴🔴 : ", result);
-        const source = result._source as { userId: string } | undefined;
-        if (!result.found || !source || source.userId !== String(userId)) {
+        const source = result._source as { accountEmail: string } | undefined;
+
+        if (!result.found || !source) {
             res.status(404).json({ message: 'Email not found.' });
             return;
         }
+
+        // Authorization check: Ensure the email belongs to the user.
+        const userImapAccounts = await databaseService.getImapAccountsByUserId(userId);
+        const isAuthorized = userImapAccounts.some(account => account.account_mail === source.accountEmail);
+
+        if (!isAuthorized) {
+            res.status(403).json({ message: "You're not authorized to view this email." });
+            return;
+        }
+
         res.json({ email: { id: result._id, ...source } });
         return;
     } catch (error: any) {
+        if (error instanceof Error) {
+            res.status(500).json({ message: error.message });
+            return;
+        }
         if (error?.meta && error?.meta?.statusCode === 404) {
             res.status(404).json({ message: 'Email not found.' });
+            return;
         } else {
             console.error('Error fetching email details:', error);
             res.status(500).json({ message: 'Failed to fetch email details.' });

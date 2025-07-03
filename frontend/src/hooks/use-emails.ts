@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
     getEmails,
     getEmailById,
@@ -25,6 +25,33 @@ export const useEmails = (params: {
     });
 };
 
+export const useInfiniteEmails = (params: {
+    folder?: string;
+    label?: string;
+    isStarred?: boolean;
+    limit?: number;
+    accountId?: string;
+}) => {
+    const { folder = 'inbox', label, isStarred, limit = 20, accountId } = params;
+
+    return useInfiniteQuery({
+        queryKey: ['emails-infinite', folder, label, isStarred, limit, accountId],
+        queryFn: ({ pageParam }) => getEmails({
+            folder,
+            label,
+            isStarred,
+            limit,
+            accountId,
+            cursor: pageParam
+        }),
+        getNextPageParam: (lastPage) => {
+            return lastPage.hasMore ? lastPage.nextCursor : undefined;
+        },
+        enabled: !!accountId,
+        initialPageParam: undefined as string | undefined,
+    });
+};
+
 export const useEmail = (id: string | null, accountId?: string) => {
     return useQuery({
         queryKey: ['email', id, accountId],
@@ -39,7 +66,9 @@ export const useSyncEmails = () => {
     return useMutation({
         mutationFn: (accountId: string) => syncEmails(accountId),
         onSuccess: () => {
+            // Invalidate both regular and infinite email queries
             queryClient.invalidateQueries({ queryKey: ['emails'] });
+            queryClient.invalidateQueries({ queryKey: ['emails-infinite'] });
         },
     });
 };

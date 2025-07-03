@@ -1,4 +1,3 @@
-import axios from 'axios';
 import apiClient from './api';
 import type {
     IMAPAccount,
@@ -54,10 +53,10 @@ export const getEmails = async (params: GetEmailsParams): Promise<EmailListRespo
     return response.data;
 };
 
-export const getEmailById = async (emailId: string): Promise<Email> => {
-    // Do not encode the id, as the backend expects the raw id which is already URL-safe
+export const getEmailById = async (emailId: string, accountId?: string): Promise<Email> => {
     const response = await apiClient.get(`/email/preview/${emailId}`, {
-        params: { emailId } // Pass both as query params
+        // Pass accountId for explicit authorization on the backend
+        params: { accountId }
     });
 
     console.log("Called email Preview and got response as : ", response);
@@ -85,5 +84,10 @@ export const deleteWebhook = async (webhookUrl: string): Promise<{ message: stri
     const response = await apiClient.delete('/user/webhook', {
         data: { webhook_url: webhookUrl }
     });
+    return response.data;
+};
+
+export const summarizeEmail = async (emailId: string): Promise<{ summary: string }> => {
+    const response = await apiClient.post('/email/summarize', { thread: emailId });
     return response.data;
 };

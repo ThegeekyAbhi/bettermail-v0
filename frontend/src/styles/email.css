@@ -1,0 +1,62 @@
+/* Email content specific styles */
+.email-content {
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+    line-height: 1.6;
+    color: inherit;
+}
+
+.email-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.email-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+.email-content td,
+.email-content th {
+    padding: 0.5rem;
+    border: 1px solid rgba(156, 163, 175, 0.3);
+}
+
+.email-content blockquote {
+    border-left: 4px solid rgba(59, 130, 246, 0.5);
+    margin: 1rem 0;
+    padding-left: 1rem;
+    font-style: italic;
+}
+
+.email-content pre {
+    background-color: rgba(156, 163, 175, 0.1);
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.email-content a {
+    color: rgb(59, 130, 246);
+    text-decoration: underline;
+}
+
+.email-content a:hover {
+    color: rgb(37, 99, 235);
+}
+
+/* Light mode adjustments */
+.light .email-content pre {
+    background-color: rgba(15, 23, 42, 0.05);
+}
+
+/* Dark mode text color override for email content */
+.dark .email-content {
+    color: rgb(228, 228, 231);
+}
+
+.light .email-content {
+    color: rgb(15, 23, 42);
+}

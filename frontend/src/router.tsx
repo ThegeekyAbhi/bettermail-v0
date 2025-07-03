@@ -5,7 +5,6 @@ import {
     Outlet,
 } from '@tanstack/react-router';
 
-import { ThemeProvider } from './components/providers/theme-provider';
 import Navbar from './components/ui/resizable-navbar-demo';
 
 import LandingPage from './pages/LandingPage';
@@ -15,11 +14,7 @@ import DashboardPage from './pages/DashboardPage';
 
 // Root layout wrapper
 const Root = createRootRoute({
-    component: () => (
-        <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-            <Outlet />
-        </ThemeProvider>
-    ),
+    component: () => <Outlet />,
 });
 
 // Public routes
@@ -44,11 +39,11 @@ const appLayoutRoute = createRoute({
     getParentRoute: () => Root,
     path: 'app',
     component: () => (
-        <Navbar>
-            <div className="mt-20">
-                <Outlet />
-            </div>
-        </Navbar>
+        // <Navbar>
+        <div className="px-10 mt-4">
+            <Outlet />
+        </div>
+        // </Navbar>
     ),
 });
 

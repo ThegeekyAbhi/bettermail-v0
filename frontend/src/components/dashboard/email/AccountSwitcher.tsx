@@ -36,8 +36,8 @@ export function AccountSwitcher() {
                     <div
                         key={account.id}
                         className={cn(
-                            "h-8 w-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex-shrink-0 flex items-center justify-center cursor-pointer",
-                            activeAccount?.id === account.id && "ring-2 ring-white ring-offset-1 ring-offset-slate-950"
+                            "h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex-shrink-0 flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105",
+                            activeAccount?.id === account.id && "ring-2 ring-blue-400 ring-offset-1 dark:ring-offset-zinc-950 ring-offset-slate-50 shadow-lg"
                         )}
                         onClick={() => setActiveAccount(account)}
                         title={account.account_mail}
@@ -50,10 +50,10 @@ export function AccountSwitcher() {
 
                 <button
                     onClick={openAddModal}
-                    className="h-8 w-8 rounded-full bg-slate-800 flex-shrink-0 flex items-center justify-center hover:bg-slate-700 transition-colors"
+                    className="h-8 w-8 rounded-full dark:bg-zinc-800/60 dark:hover:bg-zinc-700/60 bg-slate-200/60 hover:bg-slate-300/60 flex-shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105 border dark:border-zinc-700/50 border-slate-300/50"
                     title="Add email account"
                 >
-                    <Plus className="h-4 w-4 text-slate-400" />
+                    <Plus className="h-4 w-4 dark:text-zinc-400 text-slate-600" />
                 </button>
             </div>
 

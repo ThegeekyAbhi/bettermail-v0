@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { EmailPreview } from './EmailPreview';
 import { Search, RefreshCw, ChevronDown, Check, MoreHorizontal } from 'lucide-react';
-import { useEmails, useSyncEmails } from '@/hooks/use-emails';
-import { ErrorFallback, EmptyMailbox, LoadingIndicator } from './ErrorStates';
+import { useInfiniteEmails, useSyncEmails } from '@/hooks/use-emails';
+import { ErrorFallback, EmptyMailbox, LoadingIndicator, LoadingMoreEmails } from './ErrorStates';
 import type { Email } from '@/types/email.types';
 import { useActiveAccount } from '@/context/ActiveAccountContext';
 
@@ -20,47 +20,72 @@ export function EmailList({
     const [searchQuery, setSearchQuery] = useState('');
     const syncEmailsMutation = useSyncEmails();
     const { activeAccount } = useActiveAccount();
+    const loadMoreRef = useRef<HTMLDivElement>(null);
 
-    // Fetch emails
+    // Fetch emails with infinite query
     const {
         data,
         isLoading,
         isError,
         error,
         refetch,
-        isRefetching,
-    } = useEmails({
+        fetchNextPage,
+        hasNextPage,
+        isFetchingNextPage,
+    } = useInfiniteEmails({
         folder,
         label,
-        accountId: activeAccount?.id
+        accountId: activeAccount?.id?.toString(),
+        limit: 20
     });
 
-    const emails = data?.emails || [];
+    // Flatten all pages into a single array
+    const emails = data?.pages.flatMap(page => page.emails) || [];
+
+    // Intersection Observer for infinite scroll
+    const handleObserver = useCallback((entries: IntersectionObserverEntry[]) => {
+        const [target] = entries;
+        if (target.isIntersecting && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+    useEffect(() => {
+        const element = loadMoreRef.current;
+        if (!element) return;
+
+        const option = {
+            threshold: 0.1,
+            rootMargin: '200px' // Increased rootMargin for earlier loading
+        };
+        const observer = new IntersectionObserver(handleObserver, option);
+        observer.observe(element);
+
+        return () => observer.unobserve(element);
+    }, [handleObserver]);
 
     // Handle refresh
-    const handleRefresh = async () => {
+    const handleRefresh = useCallback(async () => {
         if (!activeAccount) {
             console.error("No active account to refresh.");
-            // TODO: Maybe show a toast to the user
             return;
         }
         try {
-            // Pass the accountId to the mutation
             await syncEmailsMutation.mutateAsync(activeAccount.id.toString());
-            refetch(); // Refetch the email list after sync
+            refetch();
         } catch (err) {
             console.error('Failed to sync emails:', err);
         }
-    };
+    }, [activeAccount, syncEmailsMutation, refetch]);
 
     // Filter emails based on search query
     const filteredEmails = emails.filter((email: Email) =>
         email.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        email.from.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (email.text && email.text.toLowerCase().includes(searchQuery.toLowerCase()))
+        (email.fromName[0] && email.fromName[0].toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (email.bodyPlain && email.bodyPlain.toLowerCase().includes(searchQuery.toLowerCase()))
     );
 
-    const unreadCount = filteredEmails.filter((e: Email) => !e.isRead).length;
+    const unreadCount = filteredEmails.filter((e: Email) => e.flags?.includes('\\Seen') !== true).length;
 
     // Show loading state
     if (isLoading) {
@@ -73,44 +98,46 @@ export function EmailList({
     }
 
     return (
-        <div className="flex flex-col h-full border-r border-slate-800">
-            <div className="p-4 border-b border-slate-800">
+        <div className="flex flex-col h-full border-r dark:border-zinc-800/50 border-slate-200/60 bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
+            <div className="p-4 border-b dark:border-zinc-800/50 border-slate-200/60 backdrop-blur-sm">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-medium text-white capitalize">{folder}</h2>
-                    <div className="text-sm text-slate-400">{unreadCount} unread</div>
+                    <h2 className="text-xl font-semibold dark:text-zinc-100 text-slate-900 capitalize tracking-tight">{folder}</h2>
+                    <div className="text-sm dark:text-zinc-400 dark:bg-zinc-800/30 text-slate-600 bg-slate-200/60 px-2 py-1 rounded-md">
+                        {unreadCount} unread
+                    </div>
                 </div>
 
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 dark:text-zinc-500 text-slate-500" />
                     <input
                         type="text"
                         placeholder="Search emails..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 rounded-md border border-slate-700 bg-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full pl-9 pr-4 py-2.5 rounded-lg border dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:text-zinc-200 dark:placeholder-zinc-500 border-slate-300/60 bg-slate-100/60 text-slate-900 placeholder-slate-500 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-200"
                     />
                 </div>
             </div>
 
-            <div className="p-2 border-b border-slate-800 flex items-center justify-between">
+            <div className="p-3 border-b dark:border-zinc-800/50 border-slate-200/60 flex items-center justify-between backdrop-blur-sm">
                 <div className="flex items-center gap-2">
-                    <button className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200">
+                    <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200">
                         <Check className="h-4 w-4" />
                     </button>
                     <button
                         onClick={handleRefresh}
-                        disabled={syncEmailsMutation.isPending || isRefetching}
-                        className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 disabled:opacity-50"
+                        disabled={syncEmailsMutation.isPending || isFetchingNextPage}
+                        className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-50 transition-all duration-200"
                     >
-                        <RefreshCw className={`h-4 w-4 ${(syncEmailsMutation.isPending || isRefetching) ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`h-4 w-4 ${(syncEmailsMutation.isPending || isFetchingNextPage) ? 'animate-spin' : ''}`} />
                     </button>
-                    <button className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200">
+                    <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200">
                         <MoreHorizontal className="h-4 w-4" />
                     </button>
                 </div>
 
                 <div className="flex items-center gap-1">
-                    <button className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200">
+                    <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200">
                         <ChevronDown className="h-4 w-4" />
                     </button>
                 </div>
@@ -118,21 +145,46 @@ export function EmailList({
 
             <div className="flex-grow overflow-auto">
                 {filteredEmails.length > 0 ? (
-                    filteredEmails.map((email: Email) => (
-                        <EmailPreview
-                            key={email.id}
-                            id={email.id}
-                            from={email.from}
-                            subject={email.subject}
-                            preview={email.text || ''}
-                            time={email.time}
-                            isRead={email.isRead}
-                            isStarred={email.isStarred}
-                            hasAttachment={email.hasAttachment}
-                            labels={email.labels || []}
-                            onClick={() => onSelectEmail(email.id)}
-                        />
-                    ))
+                    <>
+                        {filteredEmails.map((email: Email) => (
+                            <EmailPreview
+                                key={email.id}
+                                id={email.id}
+                                from={{
+                                    name: email.fromName[0] || 'Unknown',
+                                    email: email.fromAddress[0] || ''
+                                }}
+                                subject={email.subject}
+                                preview={email.bodyPlain || ''}
+                                time={new Date(email.emailDate).toLocaleString()}
+                                isRead={email.flags?.includes('\\Seen') || false}
+                                isStarred={false} // Not available in API response
+                                hasAttachment={false} // Not available in API response
+                                labels={[]} // Not available in API response
+                                onClick={() => onSelectEmail(email.id)}
+                            />
+                        ))}
+
+                        {/* Load more trigger */}
+                        <div ref={loadMoreRef} className="min-h-[80px] flex items-center justify-center">
+                            {isFetchingNextPage && <LoadingMoreEmails />}
+                            {!hasNextPage && !isFetchingNextPage && emails.length > 0 && (
+                                <div className="text-zinc-500 text-sm py-6 text-center">
+                                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800/30 rounded-lg border border-zinc-700/30">
+                                        <div className="w-2 h-2 bg-zinc-600 rounded-full"></div>
+                                        <span>All emails loaded</span>
+                                    </div>
+                                </div>
+                            )}
+                            {hasNextPage && !isFetchingNextPage && (
+                                <div className="text-zinc-500 text-sm py-4 text-center">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-800/20 rounded-md text-xs">
+                                        <span>Scroll to load more</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </>
                 ) : (
                     <EmptyMailbox
                         message={searchQuery ? 'No emails match your search' : `Your ${folder} is empty`}

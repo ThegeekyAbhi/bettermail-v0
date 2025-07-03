@@ -48,7 +48,7 @@ export default function DashboardPage() {
                             <EmailList
                                 onSelectEmail={handleSelectEmail}
                                 folder={folder}
-                                label={label}
+                                label={label}p
                             />
                         </div>
 

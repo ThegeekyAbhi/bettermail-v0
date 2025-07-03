@@ -12,28 +12,25 @@ export interface IMAPAccount {
 
 export interface Email {
     id: string;
-    from: {
-        name: string;
-        email: string;
-    };
-    to: string[];
+    accountEmail: string;
+    emailType: string;
     subject: string;
+    fromAddress: string[];
+    fromName: string[];
+    toAddress: string[];
+    toName: string[];
+    messageId: string;
+    emailDate: string;
     body: string;
-    html?: string;
-    text?: string;
-    time: string;
-    date: string;
-    isRead: boolean;
-    isStarred: boolean;
-    folder: string;
-    labels?: string[];
-    hasAttachment: boolean;
-    attachments?: {
-        name: string;
-        size: string;
-        type: string;
-        content?: string;
-    }[];
+    bodyPlain: string;
+    uid: number;
+    flags: string[];
+    category: string;
+    priority: string;
+    tags: string[];
+    isProcessed: boolean;
+    receivedAt: string;
+    createdAt: string;
 }
 
 export interface EmailSearchResults {
@@ -44,6 +41,9 @@ export interface EmailSearchResults {
 export interface EmailListResponse {
     emails: Email[];
     total: number;
+    nextCursor?: string; // For infinite scroll
+    hasMore?: boolean;   // Whether there are more emails to load
+    page?: number;       // Only for traditional pagination
 }
 
 // Request and response types
@@ -64,4 +64,5 @@ export interface GetEmailsParams {
     page?: number;
     limit?: number;
     accountId?: string;
+    cursor?: string; // For infinite scroll
 }
