@@ -125,6 +125,41 @@ class GeminiService {
         }
     }
 
+    async summarizeEmail(email: { subject: string; body: string; fromAddress: string[]; toAddress: string[]; emailDate: string }): Promise<string> {
+        try {
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+            const prompt = `
+                Summarize the following email in 3-4 concise sentences. Focus on:
+                - The main purpose/request
+                - Key action items or decisions
+                - Important details or deadlines
+                (make it easier for user to understand better in points )
+
+                Email Details:
+                From: ${email.fromAddress.join(', ')}
+                To: ${email.toAddress.join(', ')}
+                Subject: ${email.subject}
+                Date: ${new Date(email.emailDate).toLocaleDateString()}
+
+                Email Content:
+                ${this.extractPlainText(email.body || '')}
+
+                Provide a clear, professional summary that captures the essence of the email.
+            `;
+
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            const summary = await response.text();
+
+            return summary.trim();
+
+        } catch (error) {
+            console.error('❌ Error summarizing email with Gemini:', error);
+            return 'Unable to generate summary for this email.';
+        }
+    }
+
     private async handleNewEmail(email: EmailEvent): Promise<void> {
         try {
             const exists = await elasticsearchService.emailExists(email);

@@ -4,6 +4,7 @@ import { imapService } from '../services/imapService';
 import { databaseService } from '../services/databaseService';
 import { elasticsearchService } from '../services/elasticsearchService';
 import { encryptionService } from '../services/encryptionService';
+import { geminiService } from '../services/geminiService';
 const router = Router();
 
 // Sync emails for the authenticated user
@@ -76,21 +77,64 @@ router.post('/search', authMiddleware, async (req: Request, res: Response) => {
     }
 });
 
-// Summarize an email thread (AI-powered)
-router.post('/summarize', authMiddleware, async (req, res) => {
-    const { thread } = req.body;
-    if (!thread) {
-        res.status(400).json({ message: 'Thread is required.' });
+// Summarize an email (AI-powered)
+router.post('/summarize', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    const { emailId } = req.body;
+
+    if (!emailId) {
+        res.status(400).json({ message: 'Email ID is required.' });
         return;
     }
+
     try {
-        // const summary = await aiService.summarizeThread(thread); // Uncomment if you have AI service
-        // res.json({ summary });
-        res.json({ summary: 'This is a placeholder for AI thread summary.' });
+        // Get the email from Elasticsearch
+        const result = await elasticsearchService.client.get({
+            index: process.env.ELASTICSEARCH_INDEX!,
+            id: emailId as string
+        });
+
+        const source = result._source as {
+            accountEmail: string;
+            subject: string;
+            body: string;
+            fromAddress: string[];
+            toAddress: string[];
+            emailDate: string;
+        } | undefined;
+
+        if (!result.found || !source) {
+            res.status(404).json({ message: 'Email not found.' });
+            return;
+        }
+
+        // Authorization check: Ensure the email belongs to the user
+        const userImapAccounts = await databaseService.getImapAccountsByUserId(userId);
+        const isAuthorized = userImapAccounts.some(account => account.account_mail === source.accountEmail);
+
+        if (!isAuthorized) {
+            res.status(403).json({ message: "You're not authorized to view this email." });
+            return;
+        }
+
+        // Generate summary using Gemini AI
+        const summary = await geminiService.summarizeEmail({
+            subject: source.subject,
+            body: source.body,
+            fromAddress: source.fromAddress,
+            toAddress: source.toAddress,
+            emailDate: source.emailDate
+        });
+
+        res.json({ summary });
         return;
-    } catch (error) {
-        console.error('Error summarizing thread:', error);
-        res.status(500).json({ message: 'Failed to summarize thread.' });
+    } catch (error: any) {
+        console.error('Error summarizing email:', error);
+        if (error?.meta && error?.meta?.statusCode === 404) {
+            res.status(404).json({ message: 'Email not found.' });
+            return;
+        }
+        res.status(500).json({ message: 'Failed to summarize email.' });
         return;
     }
 });

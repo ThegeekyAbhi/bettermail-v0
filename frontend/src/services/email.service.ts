@@ -88,6 +88,6 @@ export const deleteWebhook = async (webhookUrl: string): Promise<{ message: stri
 };
 
 export const summarizeEmail = async (emailId: string): Promise<{ summary: string }> => {
-    const response = await apiClient.post('/email/summarize', { thread: emailId });
+    const response = await apiClient.post('/email/summarize', { emailId });
     return response.data;
 };

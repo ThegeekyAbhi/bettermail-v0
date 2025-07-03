@@ -16,6 +16,8 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
     const [activeTab, setActiveTab] = useState<'content' | 'summary'>('content');
     const [parsedContent, setParsedContent] = useState<string>('');
     const [isParsingContent, setIsParsingContent] = useState(false);
+    const [emailSummary, setEmailSummary] = useState<string | null>(null);
+    const [summaryError, setSummaryError] = useState<string | null>(null);
 
     const { data: email, isLoading, isError, error } = useEmail(
         emailId,
@@ -26,11 +28,23 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
         mutationFn: () => summarizeEmail(emailId),
         onSuccess: (data) => {
             console.log('Email summary:', data.summary);
+            setEmailSummary(data.summary);
+            setSummaryError(null);
         },
         onError: (error) => {
             console.error('Failed to summarize email:', error);
+            setSummaryError('Failed to generate summary');
+            setEmailSummary(null);
         }
     });
+
+    // Reset summary state when email changes
+    useEffect(() => {
+        setEmailSummary(null);
+        setSummaryError(null);
+        // Reset the mutation state for the new email
+        summaryMutation.reset();
+    }, [emailId]);
 
     // Parse email content when email data is available
     useEffect(() => {
@@ -360,10 +374,10 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
     };
 
     const handleSummarize = () => {
-        if (activeTab === 'summary' && !summaryMutation.data && !summaryMutation.isPending) {
+        setActiveTab('summary');
+        if (!emailSummary && !summaryMutation.isPending && !summaryError) {
             summaryMutation.mutate();
         }
-        setActiveTab('summary');
     };
 
     // Show loading state
@@ -503,20 +517,20 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
                                     <span className="text-sm">Generating summary...</span>
                                 </div>
                             </div>
-                        ) : summaryMutation.data ? (
+                        ) : emailSummary ? (
                             <div className="space-y-3">
                                 <h3 className="font-medium dark:text-zinc-100 text-slate-900 flex items-center gap-2">
                                     <Sparkles className="h-4 w-4" />
                                     AI Summary
                                 </h3>
                                 <p className="text-sm dark:text-zinc-300 text-slate-700 leading-relaxed">
-                                    {summaryMutation.data.summary}
+                                    {emailSummary}
                                 </p>
                             </div>
-                        ) : summaryMutation.isError ? (
+                        ) : summaryError ? (
                             <div className="text-center py-8">
                                 <p className="text-sm dark:text-zinc-400 text-slate-600 mb-2">
-                                    Failed to generate summary
+                                    {summaryError}
                                 </p>
                                 <button
                                     onClick={() => summaryMutation.mutate()}
