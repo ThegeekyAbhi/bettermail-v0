@@ -10,8 +10,8 @@ import Navbar from './components/ui/resizable-navbar-demo';
 
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
-import HomePage from './pages/HomePage';
 import SignupPage from './pages/SignupPage';
+import DashboardPage from './pages/DashboardPage';
 
 // Root layout wrapper
 const Root = createRootRoute({
@@ -56,7 +56,7 @@ const appLayoutRoute = createRoute({
 const homeRoute = createRoute({
     getParentRoute: () => appLayoutRoute,
     path: '/',
-    component: HomePage,
+    component: DashboardPage,
 });
 
 // Build route tree

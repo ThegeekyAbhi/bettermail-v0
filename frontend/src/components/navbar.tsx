@@ -1,5 +1,4 @@
-"use client";
-import {
+"use client"; import { ThemeToggle } from '@/components/ui/theme-toggle'; import {
     Navbar,
     NavBody,
     NavItems,
@@ -12,7 +11,7 @@ import {
 } from "@/components/ui/resizable-navbar";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ThemeToggle } from "./ui/theme-toggle";
+// import { ThemeToggle } from "./ui/theme-toggle";
 
 type NavbarDemoProps = {
     children?: React.ReactNode;

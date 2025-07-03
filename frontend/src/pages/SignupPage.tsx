@@ -1,5 +1,6 @@
 import { SignupForm } from "@/components/auth/SignupForm";
 import { SparklesCore } from "@/components/magicui/sparkles";
+import { AuthNavbar } from '@/components/auth/AuthNavbar';
 
 export default function SignupPage() {
     return (
@@ -13,7 +14,8 @@ export default function SignupPage() {
                 className="h-full w-full"
                 particleColor="#FFFFFF"
             />
-            <div className="relative z-20">
+            <AuthNavbar />
+            <div className="relative z-20 mt-16">
                 <SignupForm />
             </div>
         </div>

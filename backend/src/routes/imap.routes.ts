@@ -7,6 +7,25 @@ import { encryptionService } from '../services/encryptionService';
 
 const router = Router();
 
+// Get all IMAP accounts for a user
+router.get('/accounts', authMiddleware, async (req, res) => {
+    try {
+        const userId = req.user!.id;
+        const accounts = await databaseService.getImapAccountsByUserId(userId);
+
+        // Remove sensitive information before sending to client
+        const safeAccounts = accounts.map(account => {
+            const { account_pass, ...accountWithoutPass } = account;
+            return accountWithoutPass;
+        });
+
+        res.json(safeAccounts);
+    } catch (error) {
+        console.error('Error fetching IMAP accounts:', error);
+        res.status(500).json({ message: 'Failed to fetch IMAP accounts.' });
+    }
+});
+
 // Add IMAP account
 router.post('/add', authMiddleware, async (req, res) => {
     const validationResult = addImapAccountSchema.safeParse(req.body);
@@ -44,8 +63,6 @@ router.post('/add', authMiddleware, async (req, res) => {
 
         const { account_pass: _, ...accountWithoutPass } = newAccount;
         res.status(201).json({ msg: "Imap Account Added succesfully for the user", account: accountWithoutPass });
-
-        res.status(201).json({ msg: "Imap Account Added succesfully for the user" });
     } catch (error: any) {
         // Handle unique constraint violation (Postgres error code 23505)
         if (error.code === '23505') {

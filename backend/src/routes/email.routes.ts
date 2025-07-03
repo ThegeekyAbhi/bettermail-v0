@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { authMiddleware } from '../middlewares/auth.middleware';
 import { imapService } from '../services/imapService';
 import { databaseService } from '../services/databaseService';
@@ -7,7 +7,7 @@ import { encryptionService } from '../services/encryptionService';
 const router = Router();
 
 // Sync emails for the authenticated user
-router.post('/sync', authMiddleware, async (req, res) => {
+router.post('/sync', authMiddleware, async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const imapAccounts = await databaseService.getImapAccountsByUserId(userId);
     if (!imapAccounts || imapAccounts.length === 0) {
@@ -33,7 +33,7 @@ router.post('/sync', authMiddleware, async (req, res) => {
 });
 
 // Start IMAP listener for the authenticated user
-router.post('/start-listener', authMiddleware, async (req, res) => {
+router.post('/start-listener', authMiddleware, async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const imapAccounts = await databaseService.getImapAccountsByUserId(userId);
     if (!imapAccounts || imapAccounts.length === 0) {
@@ -58,7 +58,7 @@ router.post('/start-listener', authMiddleware, async (req, res) => {
 });
 
 // Search emails using Elasticsearch
-router.post('/search', authMiddleware, async (req, res) => {
+router.post('/search', authMiddleware, async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const { query } = req.body;
     if (!query) {
@@ -96,7 +96,7 @@ router.post('/summarize', authMiddleware, async (req, res) => {
 });
 
 // Categorize emails (AI-powered)
-router.post('/categorize', authMiddleware, async (req, res) => {
+router.post('/categorize', authMiddleware, async (req: Request, res: Response) => {
     const { emails } = req.body;
     if (!emails) {
         res.status(400).json({ message: 'Emails are required.' });
@@ -115,31 +115,54 @@ router.post('/categorize', authMiddleware, async (req, res) => {
 });
 
 // List emails for a user with pagination and optional filters (Elasticsearch)
-router.get('/list', authMiddleware, async (req, res) => {
+router.get('/list', authMiddleware, async (req: Request, res: Response) => {
     const userId = req.user!.id;
+    let userMail = req.user!.email; // Default to user's primary email
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
     const accountId = req.query.accountId as string | undefined;
     const folder = req.query.folder as string | undefined;
     const search = req.query.search as string | undefined;
+
+
+    if (accountId) {
+        try {
+            const account = await databaseService.getImapAccountById(parseInt(accountId, 10));
+            if (!account || account.user_id !== userId) {
+                res.status(403).json({ message: 'Forbidden: You do not have access to this account.' });
+                return;
+            }
+            userMail = account.account_mail; // Use the account's email
+        } catch (error) {
+            console.error('Error fetching IMAP account:', error);
+            res.status(500).json({ message: 'Failed to validate account.' });
+            return;
+        }
+    }
+
+    console.log("Called list : with ", userMail, page, limit, accountId, folder, search);
+
+
+
     try {
         // Compose the search query for Elasticsearch
         const esQuery: any = {
             bool: {
                 must: [
-                    { term: { userId: String(userId) } }
+                    { term: { "accountEmail.keyword": String(userMail) } }
                 ],
-                filter: []
+                // filter: []
             }
         };
-        if (accountId) esQuery.bool.filter.push({ term: { accountId } });
-        if (folder) esQuery.bool.filter.push({ term: { folder } });
-        if (search) esQuery.bool.must.push({
-            multi_match: {
-                query: search,
-                fields: ['subject', 'body', 'fromAddress', 'toAddress', 'cc', 'bcc']
-            }
-        });
+        // if (accountId) esQuery.bool.filter.push({ term: { accountId } });
+        // if (folder) esQuery.bool.filter.push({ term: { folder } });
+        // if (search) esQuery.bool.must.push({
+        //     multi_match:
+        // {
+        //         query: search,
+        //         fields: ['subject', 'body', 'fromAddress', 'toAddress', 'cc', 'bcc']
+        //     }
+        // });
         const from = (page - 1) * limit;
         const results = await elasticsearchService.searchEmailsRaw({
             index: process.env.ELASTICSEARCH_INDEX,
@@ -147,6 +170,9 @@ router.get('/list', authMiddleware, async (req, res) => {
             size: limit,
             body: { query: esQuery }
         });
+
+        console.log("Got results from elasticsearch: ", results);
+
         const emails = results.hits.hits.map((hit: any) => ({ id: hit._id, ...hit._source }));
         const total = typeof results.hits.total === 'object' && results.hits.total !== null
             ? results.hits.total.value
@@ -161,14 +187,23 @@ router.get('/list', authMiddleware, async (req, res) => {
 });
 
 // Get email details by ID (Elasticsearch)
-router.get('/:id', authMiddleware, async (req, res) => {
+router.get('/preview/:id', authMiddleware, async (req: Request, res: Response) => {
+
+    console.log("Called get email by id with params: ", req.params);
+
     const userId = req.user!.id;
     const emailId = req.params.id;
+    if (!emailId) {
+        res.status(400).json({ message: 'Email ID is required.' });
+        return;
+    }
     try {
         const result = await elasticsearchService.client.get({
             index: 'emails',
-            id: emailId
+            id: emailId as string
         });
+
+        console.log("Got result as : 🔴🔴 : ", result);
         const source = result._source as { userId: string } | undefined;
         if (!result.found || !source || source.userId !== String(userId)) {
             res.status(404).json({ message: 'Email not found.' });

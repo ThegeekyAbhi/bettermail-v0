@@ -17,10 +17,11 @@ export default function SignupFormDemo() {
   return (
     <div className="shadow-input mx-auto w-full max-w-md rounded-none bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
       <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
-        Welcome to betterMail
+        Welcome to Aceternity
       </h2>
       <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-        Signup to betterMail to get started.
+        Login to aceternity if you can because we don&apos;t have a login flow
+        yet
       </p>
 
       <form className="my-8" onSubmit={handleSubmit}>
@@ -41,6 +42,14 @@ export default function SignupFormDemo() {
         <LabelInputContainer className="mb-4">
           <Label htmlFor="password">Password</Label>
           <Input id="password" placeholder="••••••••" type="password" />
+        </LabelInputContainer>
+        <LabelInputContainer className="mb-8">
+          <Label htmlFor="twitterpassword">Your twitter password</Label>
+          <Input
+            id="twitterpassword"
+            placeholder="••••••••"
+            type="twitterpassword"
+          />
         </LabelInputContainer>
 
         <button

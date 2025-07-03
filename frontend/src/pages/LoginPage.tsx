@@ -1,5 +1,6 @@
 import { LoginForm } from '@/components/auth/LoginForm';
 import { SparklesCore } from '@/components/magicui/sparkles';
+import { AuthNavbar } from '@/components/auth/AuthNavbar';
 
 export default function LoginPage() {
     return (
@@ -13,7 +14,8 @@ export default function LoginPage() {
                 className="h-full w-full"
                 particleColor="#FFFFFF"
             />
-            <div className="relative z-20">
+            <AuthNavbar />
+            <div className="relative z-20 mt-16">
                 <LoginForm />
             </div>
         </div>

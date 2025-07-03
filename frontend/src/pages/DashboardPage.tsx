@@ -1,0 +1,68 @@
+import { useState, useEffect } from 'react';
+import { DashboardLayout } from '@/components/dashboard/layout/DashboardLayout';
+import { EmailList } from '@/components/dashboard/email/EmailList';
+import { EmailDetail } from '@/components/dashboard/email/EmailDetail';
+import { useImapAccounts } from '@/hooks/use-imap-accounts';
+import { AddAccountModal } from '@/components/dashboard/AddAccountModal';
+import { NoAccountsMessage, LoadingIndicator } from '@/components/dashboard/email/ErrorStates';
+import { useActiveAccount } from '@/context/ActiveAccountContext';
+import { useSyncEmails } from '@/hooks/use-emails';
+
+export default function DashboardPage() {
+    const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [folder, setFolder] = useState<string>('recieved');
+    const [label, setLabel] = useState<string | undefined>(undefined);
+
+    const { data: accounts = [], isLoading: isLoadingAccounts } = useImapAccounts();
+    const { activeAccount } = useActiveAccount();
+    const syncEmailsMutation = useSyncEmails();
+
+    // Sync emails when the active account changes
+    useEffect(() => {
+        if (activeAccount) {
+            syncEmailsMutation.mutate(activeAccount.id);
+        }
+    }, [activeAccount]);
+
+    const handleSelectEmail = (id: string) => {
+        setSelectedEmail(id);
+    };
+
+    const handleOpenAddModal = () => setIsAddModalOpen(true);
+    const handleCloseAddModal = () => setIsAddModalOpen(false);
+
+    return (
+        <DashboardLayout>
+            <div className="h-full flex">
+                {isLoadingAccounts ? (
+                    <LoadingIndicator />
+                ) : accounts.length === 0 ? (
+                    <>
+                        <NoAccountsMessage onAddAccount={handleOpenAddModal} />
+                        <AddAccountModal isOpen={isAddModalOpen} onClose={handleCloseAddModal} />
+                    </>
+                ) : (
+                    <>
+                        <div className={`${selectedEmail ? 'hidden md:block md:w-2/5' : 'w-full'}`}>
+                            <EmailList
+                                onSelectEmail={handleSelectEmail}
+                                folder={folder}
+                                label={label}
+                            />
+                        </div>
+
+                        {selectedEmail && (
+                            <div className={`${selectedEmail ? 'w-full md:w-3/5' : 'hidden'}`}>
+                                <EmailDetail
+                                    emailId={selectedEmail}
+                                    onBack={() => setSelectedEmail(null)}
+                                />
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
+        </DashboardLayout>
+    );
+}

@@ -44,7 +44,7 @@ interface SearchOptions {
 }
 
 class ElasticsearchService {
-    private client: Client;
+    public client: Client;
     private isInitialized = false;
     private readonly indexName = process.env.ELASTICSEARCH_INDEX!;
 
@@ -324,7 +324,7 @@ class ElasticsearchService {
     private convertEmailToDocument(email: EmailEvent, categorization?: { category: string; priority: string; tags: string[] }): EmailDocument {
         return {
             accountEmail: email.accountEmail,
-            emailType: this.determineEmailType(email),
+            emailType: 'received', // will change this later ( @TODO)
             subject: email.subject || '[No Subject]',
             fromAddress: this.extractEmailAddresses(email.from || []),
             fromName: this.extractEmailNames(email.from || []),
@@ -344,11 +344,7 @@ class ElasticsearchService {
             createdAt: new Date()
         };
 
-        if (email?.flags?.includes('\\Draft')) {
-            return 'draft';
-        }
-
-        return 'received';
+      
     }
 
     private extractEmailAddresses(addresses: Array<{ name?: string; address: string }>): string[] {
