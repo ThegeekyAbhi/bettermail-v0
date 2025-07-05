@@ -130,11 +130,10 @@ class GeminiService {
             const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
             const prompt = `
-                Summarize the following email in 3-4 concise sentences. Focus on:
+                Summarize the following email in  concise sentences. Focus on:
                 - The main purpose/request
                 - Key action items or decisions
                 - Important details or deadlines
-                (make it easier for user to understand better in points )
 
                 Email Details:
                 From: ${email.fromAddress.join(', ')}

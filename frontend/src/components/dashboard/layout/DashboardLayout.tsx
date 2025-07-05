@@ -1,16 +1,18 @@
 import React from 'react';
 import { DashboardNavbar } from '../DashboardNavbar';
 import { DashboardSidebar } from '../DashboardSidebar';
+import type { Email } from '@/types/email.types';
 
 interface DashboardLayoutProps {
     children: React.ReactNode;
+    onSelectEmail?: (email: Email) => void;
 }
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export function DashboardLayout({ children, onSelectEmail }: DashboardLayoutProps) {
     return (
         <div className="h-screen flex flex-col bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
             <div className="h-14 border-b dark:border-zinc-800/50 border-slate-200/60">
-                <DashboardNavbar />
+                <DashboardNavbar onSelectEmail={onSelectEmail} />
             </div>
 
             <div className="flex-grow flex overflow-hidden">

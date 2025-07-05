@@ -7,6 +7,7 @@ import { AddAccountModal } from '@/components/dashboard/AddAccountModal';
 import { NoAccountsMessage, LoadingIndicator } from '@/components/dashboard/email/ErrorStates';
 import { useActiveAccount } from '@/context/ActiveAccountContext';
 import { useSyncEmails } from '@/hooks/use-emails';
+import type { Email } from '@/types/email.types';
 
 export default function DashboardPage() {
     const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
@@ -29,11 +30,15 @@ export default function DashboardPage() {
         setSelectedEmail(id);
     };
 
+    const handleSelectEmailFromSearch = (email: Email) => {
+        setSelectedEmail(email.id);
+    };
+
     const handleOpenAddModal = () => setIsAddModalOpen(true);
     const handleCloseAddModal = () => setIsAddModalOpen(false);
 
     return (
-        <DashboardLayout>
+        <DashboardLayout onSelectEmail={handleSelectEmailFromSearch}>
             <div className="h-full flex">
                 {isLoadingAccounts ? (
                     <LoadingIndicator />
@@ -48,7 +53,7 @@ export default function DashboardPage() {
                             <EmailList
                                 onSelectEmail={handleSelectEmail}
                                 folder={folder}
-                                label={label}p
+                                label={label}
                             />
                         </div>
 

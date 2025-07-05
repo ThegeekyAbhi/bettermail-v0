@@ -283,20 +283,71 @@ class ElasticsearchService {
         }
     }
 
-    public async searchEmails(query: string, from: number = 0, size: number = 10): Promise<any[]> {
+    public async searchEmails(userId: string, query: string, from: number = 0, size: number = 10): Promise<any[]> {
         if (!this.isInitialized) {
             throw new Error("Elasticsearch service is not initialized.");
         }
 
         try {
-            const response = await this.client.search({
-                index: this.indexName,
-                q: query, // Use the 'q' parameter for query_string queries
+            // Get user's email accounts for authorization
+            const { databaseService } = await import('./databaseService');
+            const userImapAccounts = await databaseService.getImapAccountsByUserId(parseInt(userId));
+            const userEmails = userImapAccounts.map(account => account.account_mail);
+
+            if (userEmails.length === 0) {
+                return [];
+            }
+
+            const searchBody = {
+                query: {
+                    bool: {
+                        must: [
+                            // User authorization filter
+                            {
+                                terms: {
+                                    "accountEmail.keyword": userEmails
+                                }
+                            },
+                            // Search query
+                            {
+                                multi_match: {
+                                    query: query,
+                                    fields: [
+                                        'subject^3',
+                                        'body',
+                                        'bodyPlain',
+                                        'fromAddress',
+                                        'fromName^2',
+                                        'toAddress',
+                                        'toName'
+                                    ],
+                                    type: 'best_fields',
+                                    operator: 'or',
+                                    fuzziness: 'AUTO'
+                                }
+                            }
+                        ]
+                    }
+                },
+                sort: [
+                    { emailDate: { order: "desc" } }
+                ],
                 from: from,
                 size: size,
+                _source: {
+                    excludes: ["body"] // Exclude large body field from search results for performance
+                }
+            };
+
+            const response = await this.client.search({
+                index: this.indexName,
+                body: searchBody
             });
 
-            return response.hits.hits.map((hit: any) => hit._source);
+            return response.hits.hits.map((hit: any) => ({
+                id: hit._id,
+                ...hit._source
+            }));
         } catch (error) {
             console.error('Error searching emails in Elasticsearch:', error);
             throw error;

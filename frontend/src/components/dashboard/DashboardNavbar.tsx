@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { Bell, Mail, Menu, Search, User } from 'lucide-react';
+import { Bell, Mail, Menu, User } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import useAuth from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { SearchBar } from '@/components/ui/SearchBar';
+import type { Email } from '@/types/email.types';
 
-export function DashboardNavbar() {
+interface DashboardNavbarProps {
+    onSelectEmail?: (email: Email) => void;
+}
+
+export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
     const [isSearchActive, setIsSearchActive] = useState(false);
     const { user } = useAuthStore();
     const { logout } = useAuth();
@@ -16,6 +22,12 @@ export function DashboardNavbar() {
 
     const toggleMobileMenu = () => {
         setShowMobileMenu(!showMobileMenu);
+    };
+    
+    const handleSearchEmailSelect = (email: Email) => {
+        if (onSelectEmail) {
+            onSelectEmail(email);
+        }
     };
 
     return (
@@ -38,20 +50,22 @@ export function DashboardNavbar() {
             </div>
 
             <div className="flex-1 mx-8 max-w-lg hidden md:block">
-                <div className="relative">
-                    <input
-                        type="text"
-                        placeholder="Search emails..."
-                        className="w-full dark:bg-zinc-800/50 dark:border-zinc-700/50 dark:text-zinc-200 dark:placeholder-zinc-500 bg-slate-100/60 border-slate-300/60 text-slate-900 placeholder-slate-500 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-200 backdrop-blur-sm"
-                    />
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 dark:text-zinc-500 text-slate-500" />
-                </div>
+                <SearchBar onSelectEmail={handleSearchEmailSelect} />
             </div>
 
             <div className="flex items-center gap-2">
-                <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200">
-                    <Search className="h-5 w-5 md:hidden" />
-                </button>
+                {isMobile && (
+                    <button 
+                        onClick={() => setIsSearchActive(!isSearchActive)}
+                        className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200"
+                    >
+                        {isSearchActive ? (
+                            <span className="h-5 w-5 flex items-center justify-center font-bold text-sm">×</span>
+                        ) : (
+                            <span className="h-5 w-5 flex items-center justify-center">🔍</span>
+                        )}
+                    </button>
+                )}
                 <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200 relative">
                     <Bell className="h-5 w-5" />
                     <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-blue-500 rounded-full animate-pulse"></span>
@@ -92,6 +106,21 @@ export function DashboardNavbar() {
                                 Sign out
                             </button>
                         </div>
+                    </div>
+                </div>
+            )}
+            
+            {/* Mobile Search Overlay */}
+            {isSearchActive && isMobile && (
+                <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onClick={() => setIsSearchActive(false)}>
+                    <div 
+                        className="p-4 pt-16 bg-gradient-to-b dark:from-zinc-950 dark:to-zinc-900 from-white to-slate-50" 
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <SearchBar onSelectEmail={(email) => {
+                            handleSearchEmailSelect(email);
+                            setIsSearchActive(false);
+                        }} />
                     </div>
                 </div>
             )}
