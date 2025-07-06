@@ -341,7 +341,42 @@ class ElasticsearchService {
 
             const response = await this.client.search({
                 index: this.indexName,
-                body: searchBody
+                from: from,
+                size: size,
+                sort: [
+                    { emailDate: { order: "desc" } }
+                ],
+                _source: {
+                    excludes: ["body"]
+                },
+                query: {
+                    bool: {
+                        must: [
+                            {
+                                terms: {
+                                    "accountEmail.keyword": userEmails
+                                }
+                            },
+                            {
+                                multi_match: {
+                                    query: query,
+                                    fields: [
+                                        'subject^3',
+                                        'body',
+                                        'bodyPlain',
+                                        'fromAddress',
+                                        'fromName^2',
+                                        'toAddress',
+                                        'toName'
+                                    ],
+                                    type: 'best_fields',
+                                    operator: 'or',
+                                    fuzziness: 'AUTO'
+                                }
+                            }
+                        ]
+                    }
+                }
             });
 
             return response.hits.hits.map((hit: any) => ({
@@ -395,7 +430,7 @@ class ElasticsearchService {
             createdAt: new Date()
         };
 
-      
+
     }
 
     private extractEmailAddresses(addresses: Array<{ name?: string; address: string }>): string[] {

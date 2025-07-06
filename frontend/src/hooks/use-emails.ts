@@ -5,6 +5,10 @@ import {
     syncEmails,
     searchEmails,
     startImapListener,
+    getImapAccounts,
+    addImapAccount,
+    updateImapAccount,
+    deleteImapAccount,
 } from '@/services/email.service';
 
 
@@ -82,5 +86,45 @@ export const useStartImapListener = () => {
 export const useSearchEmails = () => {
     return useMutation({
         mutationFn: (query: string) => searchEmails(query),
+    });
+};
+
+export const useImapAccounts = () => {
+    return useQuery({
+        queryKey: ['imap-accounts'],
+        queryFn: getImapAccounts,
+    });
+};
+
+export const useAddImapAccount = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (accountData: any) => addImapAccount(accountData),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['imap-accounts'] });
+        },
+    });
+};
+
+export const useUpdateImapAccount = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, account }: { id: string; account: any }) => updateImapAccount(id, account),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['imap-accounts'] });
+        },
+    });
+};
+
+export const useDeleteImapAccount = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (accountId: string) => deleteImapAccount(accountId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['imap-accounts'] });
+        },
     });
 };

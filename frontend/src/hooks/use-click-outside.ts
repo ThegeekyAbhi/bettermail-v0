@@ -11,11 +11,11 @@ export function useOnClickOutside(
     const listener = (event: MouseEvent | TouchEvent) => {
       // If refs is not an array, make it one
       const refsArray = Array.isArray(refs) ? refs : [refs];
-      
+
       // Do nothing if clicking any ref's element or descendent elements
-      if (refsArray.some(ref => 
-          ref.current && 
-          ref.current.contains(event.target as Node)
+      if (refsArray.some(ref =>
+        ref.current &&
+        ref.current.contains(event.target as Node)
       )) {
         return;
       }

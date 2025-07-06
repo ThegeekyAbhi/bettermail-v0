@@ -56,6 +56,11 @@ class DatabaseService {
         return await bcrypt.compare(plainTextPassword, user.password);
     }
 
+    async updateUser(id: number, updates: Partial<Pick<NewUser, 'name' | 'email'>>): Promise<User | undefined> {
+        const [user] = await this.db.update(usersTable).set(updates).where(eq(usersTable.id, id)).returning() as User[];
+        return user;
+    }
+
     // ===================
     // IMAP ACCOUNT OPERATIONS
     // ===================

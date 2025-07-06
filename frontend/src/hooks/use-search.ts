@@ -11,7 +11,7 @@ export function useSearch({ enabled = false }: UseSearchProps = {}) {
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-    const { 
+    const {
         data: searchResults,
         isLoading,
         isError,

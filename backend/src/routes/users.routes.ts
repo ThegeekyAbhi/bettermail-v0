@@ -131,6 +131,59 @@ router.delete('/webhook', authMiddleware, async (req: Request, res: Response) =>
     }
 });
 
+// Update user profile
+router.put('/profile', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    const { name } = req.body;
+    
+    if (!name || typeof name !== 'string' || name.trim().length === 0) {
+        res.status(400).json({ message: 'Name is required and must be a non-empty string.' });
+        return;
+    }
+
+    try {
+        const updatedUser = await databaseService.updateUser(userId, { name: name.trim() });
+        if (!updatedUser) {
+            res.status(404).json({ message: 'User not found.' });
+            return;
+        }
+
+        // Exclude password from response
+        const { password: _, ...userResponse } = updatedUser;
+        res.json({ 
+            message: 'Profile updated successfully.',
+            user: userResponse
+        });
+        return;
+    } catch (error) {
+        console.error('Error updating user profile:', error);
+        res.status(500).json({ message: 'Failed to update profile.' });
+        return;
+    }
+});
+
+// Get current user profile
+router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    
+    try {
+        const user = await databaseService.getUserById(userId);
+        if (!user) {
+            res.status(404).json({ message: 'User not found.' });
+            return;
+        }
+
+        // Exclude password from response
+        const { password: _, ...userResponse } = user;
+        res.json({ user: userResponse });
+        return;
+    } catch (error) {
+        console.error('Error fetching user profile:', error);
+        res.status(500).json({ message: 'Failed to fetch profile.' });
+        return;
+    }
+});
+
 
 
 export default router;

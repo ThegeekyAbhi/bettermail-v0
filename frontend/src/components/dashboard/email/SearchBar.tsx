@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
 import { useSearch } from '@/hooks/use-search';
-import { Email } from '@/types/email.types';
+import type { Email } from '@/types/email.types';
 import { useOnClickOutside } from '@/hooks/use-click-outside';
 
 interface SearchBarProps {
@@ -10,11 +10,11 @@ interface SearchBarProps {
 
 export function SearchBar({ onSelectEmail }: SearchBarProps) {
     const [inputValue, setInputValue] = useState('');
-    const inputRef = useRef<HTMLInputElement>(null);
-    const searchResultsRef = useRef<HTMLDivElement>(null);
-    
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const searchResultsRef = useRef<HTMLElement | null>(null);
+
     const {
-        searchQuery,
+        
         setSearchQuery,
         isSearchOpen,
         setIsSearchOpen,

@@ -120,3 +120,34 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Mobile-friendly touch targets and accessibility */
+@layer utilities {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    @apply flex items-center justify-center;
+  }
+  
+  .touch-target-sm {
+    min-height: 36px;
+    min-width: 36px;
+    @apply flex items-center justify-center;
+  }
+  
+  /* High contrast focus indicators */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:ring-offset-2 focus:ring-offset-background;
+  }
+  
+  /* Smooth scrolling for better UX */
+  .smooth-scroll {
+    scroll-behavior: smooth;
+  }
+  
+  /* Better text readability */
+  .text-readable {
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+  }
+}

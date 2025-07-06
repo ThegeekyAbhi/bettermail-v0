@@ -70,7 +70,7 @@ router.post('/search', authMiddleware, async (req: Request, res: Response) => {
         const results = await elasticsearchService.searchEmails(String(userId), query);
         res.json({ results });
         return;
-    } catch (error:unknown) {
+    } catch (error: unknown) {
         // Handle error with unknown type
         if (error instanceof Error) {
             console.error('Error searching emails:', error.message);
