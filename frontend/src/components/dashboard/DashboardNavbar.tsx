@@ -19,10 +19,14 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
   const { user } = useAuthStore();
   const { logout } = useAuth();
   const isMobile = useIsMobile();
-
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const userDropdownRef = useRef<HTMLDivElement>(null);
 
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+  // Close user dropdown when clicking outside
+  useOnClickOutside([userDropdownRef], () => {
+    setShowUserDropdown(false);
+  });
   useOnClickOutside(userDropdownRef, () => setShowUserDropdown(false));
 
   const toggleMobileMenu = () => {

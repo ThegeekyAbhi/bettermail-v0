@@ -4,7 +4,8 @@ import dotenv from 'dotenv'
 import { getDb } from './src/db/dbConnection';
 import userRouter from './src/routes/users.routes';
 import imapRouter from './src/routes/imap.routes';
-import emailRouter from './src/routes/email.routes'
+import emailRouter from './src/routes/email.routes';
+import aiRouter from './src/routes/ai.routes';
 import { serviceManager } from './src/services/serviceManager';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -35,6 +36,8 @@ app.use(limiter);
 app.use('/user', userRouter);
 app.use('/imap', imapRouter);
 app.use('/email', emailRouter);
+app.use('/ai', aiRouter);
+app.use('/ai', aiRouter);
 
 app.get('/', (req: Request, res: Response) => {
     try {

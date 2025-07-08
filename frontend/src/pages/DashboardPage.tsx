@@ -49,7 +49,7 @@ export default function DashboardPage() {
                     </>
                 ) : (
                     <>
-                        <div className={`${selectedEmail ? 'hidden md:block md:w-2/5' : 'w-full'}`}>
+                        <div className={`${selectedEmail ? 'hidden lg:block lg:w-2/5' : 'w-full'} transition-all duration-300`}>
                             <EmailList
                                 onSelectEmail={handleSelectEmail}
                                 folder={folder}
@@ -58,7 +58,7 @@ export default function DashboardPage() {
                         </div>
 
                         {selectedEmail && (
-                            <div className={`${selectedEmail ? 'w-full md:w-3/5' : 'hidden'}`}>
+                            <div className={`${selectedEmail ? 'w-full lg:w-3/5' : 'hidden'} transition-all duration-300`}>
                                 <EmailDetail
                                     emailId={selectedEmail}
                                     onBack={() => setSelectedEmail(null)}

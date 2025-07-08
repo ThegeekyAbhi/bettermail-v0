@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { searchEmails } from '@/services/email.service';
-import type { Email } from '../types/email.types';
 
 interface UseSearchProps {
     enabled?: boolean;

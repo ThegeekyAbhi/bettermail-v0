@@ -298,47 +298,6 @@ class ElasticsearchService {
                 return [];
             }
 
-            const searchBody = {
-                query: {
-                    bool: {
-                        must: [
-                            // User authorization filter
-                            {
-                                terms: {
-                                    "accountEmail.keyword": userEmails
-                                }
-                            },
-                            // Search query
-                            {
-                                multi_match: {
-                                    query: query,
-                                    fields: [
-                                        'subject^3',
-                                        'body',
-                                        'bodyPlain',
-                                        'fromAddress',
-                                        'fromName^2',
-                                        'toAddress',
-                                        'toName'
-                                    ],
-                                    type: 'best_fields',
-                                    operator: 'or',
-                                    fuzziness: 'AUTO'
-                                }
-                            }
-                        ]
-                    }
-                },
-                sort: [
-                    { emailDate: { order: "desc" } }
-                ],
-                from: from,
-                size: size,
-                _source: {
-                    excludes: ["body"] // Exclude large body field from search results for performance
-                }
-            };
-
             const response = await this.client.search({
                 index: this.indexName,
                 from: from,
@@ -473,6 +432,28 @@ class ElasticsearchService {
         } catch (error) {
             console.error('Error handling categorized email for indexing:', error);
             emailEventBus.emitEmailError(error as Error, categorization.email);
+        }
+    }
+
+    // ===================
+    // SEARCH OPERATIONS
+    // ===================
+    async getEmailById(emailId: string, userId: string): Promise<EmailDocument | null> {
+        try {
+            const response = await this.client.get({
+                index: this.indexName,
+                id: emailId,
+            });
+
+            if (response.found && response._source) {
+                const email = response._source as EmailDocument;
+                return email;
+            }
+            
+            return null;
+        } catch (error) {
+            console.error(`Error fetching email by ID ${emailId}:`, error);
+            return null;
         }
     }
 }

@@ -78,13 +78,6 @@ export function EmailPreview({
         isHighAttention && 'ring-1 ring-blue-200 dark:ring-blue-900/50'
       )}
     >
-      {/* User Icon */}
-      <div className="flex items-center mr-2 sm:mr-3">
-        <div className="h-8 w-8 rounded-full bg-slate-600 dark:bg-zinc-600 flex items-center justify-center text-white text-sm font-medium mr-2">
-          {from?.name?.charAt(0)?.toUpperCase() ||
-            from?.email?.charAt(0)?.toUpperCase() ||
-            'U'}
-        </div>
 
         <button
           onClick={toggleStar}
@@ -99,6 +92,15 @@ export function EmailPreview({
             )}
           />
         </button>
+      {/* User Icon */}
+      <div className="flex items-center mr-2 sm:mr-3">
+        <div className="h-8 w-8 rounded-full bg-slate-600 dark:bg-zinc-600 flex items-center justify-center text-white text-sm font-medium mr-2">
+          {from?.name?.charAt(0)?.toUpperCase() ||
+            from?.email?.charAt(0)?.toUpperCase() ||
+            'U'}
+        </div>
+
+      
       </div>
 
       <div className="min-w-0 flex-grow">

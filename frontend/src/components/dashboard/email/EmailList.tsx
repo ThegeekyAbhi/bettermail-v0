@@ -178,7 +178,7 @@ export function EmailList({
         </div>
       </div>
 
-      <div className="flex-grow overflow-auto">
+      <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent">
         {emails.length > 0 ? (
           <>
             {emails.map((email: Email) => (

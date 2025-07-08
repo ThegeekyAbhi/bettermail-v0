@@ -44,7 +44,7 @@ class GeminiService {
 
     async classifyEmail(email: EmailEvent): Promise<ClassificationResponse> {
         try {
-            const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
             const prompt = `
                 Analyze the following email and classify it.
@@ -93,7 +93,7 @@ class GeminiService {
 
     async generateReplies(context: string): Promise<string[]> {
         try {
-            const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
             const prompt = `
                 Based on the following email and context, generate 3-4 concise and relevant reply suggestions.
@@ -127,7 +127,7 @@ class GeminiService {
 
     async summarizeEmail(email: { subject: string; body: string; fromAddress: string[]; toAddress: string[]; emailDate: string }): Promise<string> {
         try {
-            const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
             const prompt = `
                 Summarize the following email in  concise sentences. Focus on:
@@ -156,6 +156,56 @@ class GeminiService {
         } catch (error) {
             console.error('❌ Error summarizing email with Gemini:', error);
             return 'Unable to generate summary for this email.';
+        }
+    }
+
+    async generateChatResponse(context: string): Promise<string> {
+        try {
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+          
+            const result = await model.generateContent(context);
+            const response = result.response;
+            const chatResponse = response.text();
+
+            return chatResponse.trim();
+
+        } catch (error) {
+            console.error('❌ Error generating chat response with Gemini:', error);
+            return 'I apologize, but I\'m unable to process your request at the moment. Please try again later.';
+        }
+    }
+
+    async generateEmailTemplates(context: string): Promise<string[]> {
+        try {
+            const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+            const prompt = `
+                ${context}
+
+                Generate 2-3 professional email templates based on the provided context.
+                Each template should be complete, well-formatted, and ready to use.
+
+                Respond with only a JSON object in the format: {"templates": ["<template 1>", "<template 2>", "<template 3>"]}
+            `;
+
+            const result = await model.generateContent(prompt);
+            const response = await result.response;
+            const text = await response.text();
+
+            const jsonString = text.replace(/```json|```/g, '').trim();
+            const parsed: { templates: string[] } = JSON.parse(jsonString);
+
+            if (Array.isArray(parsed.templates)) {
+                return parsed.templates;
+            }
+
+            console.warn('⚠️ Model did not return a valid array of templates.');
+            return [];
+
+        } catch (error) {
+            console.error('❌ Error generating email templates with Gemini:', error);
+            return [];
         }
     }
 
