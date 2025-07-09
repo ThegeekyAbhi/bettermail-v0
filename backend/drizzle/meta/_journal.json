@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1750666764448,
-      "tag": "0000_tricky_lifeguard",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1750794853812,
-      "tag": "0001_solid_stephen_strange",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1750795474686,
-      "tag": "0002_overrated_molly_hayes",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1750801483447,
-      "tag": "0003_lazy_scarecrow",
+      "when": 1752079405116,
+      "tag": "0000_strong_darkstar",
       "breakpoints": true
     }
   ]

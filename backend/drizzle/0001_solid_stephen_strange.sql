@@ -1,1 +1,0 @@
-ALTER TABLE "imapAccounts" ADD CONSTRAINT "unique_user" UNIQUE("user_id");
