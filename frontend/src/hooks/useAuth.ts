@@ -18,9 +18,6 @@ interface SignupData {
     password: string;
 }
 
-interface AuthError {
-    message: string;
-}
 
 const useAuth = () => {
     const { setUser, setToken, logout } = useAuthStore();

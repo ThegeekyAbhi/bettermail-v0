@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
-import { Star, Paperclip, Flag, Tag, User } from 'lucide-react';
+import { Star, Paperclip } from 'lucide-react';
 import { useState } from 'react';
-import { themeColors, cardStyles } from '@/lib/theme-constants';
+import { themeColors } from '@/lib/theme-constants';
 import {
   getCategoryBadgeStyles,
   getPriorityBadgeStyles,
@@ -31,7 +31,6 @@ interface EmailPreviewProps {
 }
 
 export function EmailPreview({
-  id,
   from,
   subject,
   preview,
@@ -42,7 +41,6 @@ export function EmailPreview({
   labels = [],
   category,
   priority,
-  tags = [],
   onClick,
 }: EmailPreviewProps) {
   const [starred, setStarred] = useState(isStarred);

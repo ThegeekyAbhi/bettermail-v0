@@ -5,7 +5,7 @@ import { AccountsTab } from '@/components/dashboard/settings/AccountsTab';
 import { SecurityTab } from '@/components/dashboard/settings/SecurityTab';
 import { NotificationsTab } from '@/components/dashboard/settings/NotificationsTab';
 import { AppearanceTab } from '@/components/dashboard/settings/AppearanceTab';
-import { themeColors, buttonVariants } from '@/lib/theme-constants';
+import { themeColors } from '@/lib/theme-constants';
 
 interface SettingsPageProps {
   onBack: () => void;

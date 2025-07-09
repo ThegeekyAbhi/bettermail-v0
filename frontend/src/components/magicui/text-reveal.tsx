@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, MotionValue, useScroll, useTransform } from "motion/react";
-import { ComponentPropsWithoutRef, FC, ReactNode, useRef } from "react";
+import {  useRef, type ComponentPropsWithoutRef, type FC, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 

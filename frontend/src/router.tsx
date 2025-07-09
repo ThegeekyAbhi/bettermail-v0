@@ -5,8 +5,6 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 
-import Navbar from './components/ui/resizable-navbar-demo';
-
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';

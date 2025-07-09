@@ -1,8 +1,7 @@
 "use client";
-import React from "react";
 import { motion } from "framer-motion";
 import { Container } from "@/components/ui/container";
-import { Play, ArrowRight, Sparkles } from "lucide-react";
+import {  ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Safari } from "@/components/magicui/safari";
 import BackgroundShine from "@/components/ui/background-shine";

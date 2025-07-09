@@ -59,7 +59,7 @@ class AIService {
                 context
             });
             
-            return response.data.templates?.map((template: string, index: number) => ({
+            return response.data.templates?.map((template: string) => ({
                 body: template,
                 purpose: purpose,
                 subject: `Re: ${purpose}` // You could enhance this with AI-generated subjects

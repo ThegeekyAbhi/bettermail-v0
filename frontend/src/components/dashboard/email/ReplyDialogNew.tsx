@@ -10,7 +10,6 @@ import {
   Smile,
 } from 'lucide-react';
 import { AISuggestions } from './AISuggestions';
-import { cn } from '@/lib/utils';
 
 interface ReplyDialogProps {
   isOpen: boolean;

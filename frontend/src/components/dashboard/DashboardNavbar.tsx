@@ -7,7 +7,7 @@ import useAuth from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useOnClickOutside } from '@/hooks/use-click-outside';
 import { SearchBar } from '@/components/ui/SearchBar';
-import { themeColors, buttonVariants } from '@/lib/theme-constants';
+import { themeColors } from '@/lib/theme-constants';
 import type { Email } from '@/types/email.types';
 
 interface DashboardNavbarProps {
@@ -25,10 +25,9 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   // Close user dropdown when clicking outside
-  useOnClickOutside([userDropdownRef], () => {
+  useOnClickOutside(userDropdownRef as React.RefObject<HTMLElement>, () => {
     setShowUserDropdown(false);
   });
-  useOnClickOutside(userDropdownRef, () => setShowUserDropdown(false));
 
   const toggleMobileMenu = () => {
     setShowMobileMenu(!showMobileMenu);

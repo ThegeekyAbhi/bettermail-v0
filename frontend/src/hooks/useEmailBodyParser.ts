@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import DOMPurify from 'dompurify';
 
 // Improved quoted-printable decoder
 const decodeQuotedPrintable = (text: string): string => {

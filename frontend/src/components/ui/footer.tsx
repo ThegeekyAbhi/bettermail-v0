@@ -1,8 +1,6 @@
 "use client";
-import React from "react";
 import { Container } from "@/components/ui/container";
 import { Mail, Twitter, Github, Linkedin } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 
 const Footer = () => {
     return (

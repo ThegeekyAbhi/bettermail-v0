@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import {  useEffect, useRef, useCallback } from 'react';
 import { EmailPreview } from './EmailPreview';
 import {
   RefreshCw,
   ChevronDown,
   Check,
   MoreHorizontal,
-  User,
   Inbox,
 } from 'lucide-react';
 import { useInfiniteEmails, useSyncEmails } from '@/hooks/use-emails';
