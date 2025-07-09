@@ -1,6 +1,5 @@
 import { usersTable, imapAccounts } from './db/schema';
 
-// @ts-ignore
 export type User = typeof usersTable.e$inferSelect;
 export type NewUser = typeof usersTable.$inferInsert;
 
