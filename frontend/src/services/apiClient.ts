@@ -14,7 +14,7 @@ export async function apiClient(url: string, options: optionsInterface = {}) {
         const token = localStorage.getItem('token');
         if (token) headers['Authorization'] = `Bearer ${token}`;
     }
-    const res = await fetch(`http://localhost:3000${url}`, {
+    const res = await fetch(`https://betterbackend.vercel.app${url}`, {
         ...rest,
         headers,
 
