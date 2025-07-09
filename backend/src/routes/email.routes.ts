@@ -5,6 +5,8 @@ import { databaseService } from '../services/databaseService';
 import { elasticsearchService } from '../services/elasticsearchService';
 import { encryptionService } from '../services/encryptionService';
 import { geminiService } from '../services/geminiService';
+import { EmailSender } from '../services/nodemailerService';
+
 const router = Router();
 
 // Sync emails for the authenticated user
@@ -311,6 +313,77 @@ router.get('/preview/:id', authMiddleware, async (req: Request, res: Response) =
             console.error('Error fetching email details:', error);
             res.status(500).json({ message: 'Failed to fetch email details.' });
         }
+        return;
+    }
+});
+
+// Send email
+router.post('/send', authMiddleware, async (req: Request, res: Response) => {
+    const userId = req.user!.id;
+    const { to, cc, bcc, subject, content, accountId } = req.body;
+
+    if (!to || !subject || !content) {
+        res.status(400).json({ message: 'To, subject, and content are required.' });
+        return;
+    }
+
+    try {
+        // Get the user's IMAP account to use for sending
+        let senderAccount;
+        if (accountId) {
+            senderAccount = await databaseService.getImapAccountById(parseInt(accountId, 10));
+            if (!senderAccount || senderAccount.user_id !== userId) {
+                res.status(403).json({ message: 'Forbidden: You do not have access to this account.' });
+                return;
+            }
+        } else {
+            // Use the first available account
+            const imapAccounts = await databaseService.getImapAccountsByUserId(userId);
+            if (!imapAccounts || imapAccounts.length === 0) {
+                res.status(404).json({ message: 'No email accounts found for this user.' });
+                return;
+            }
+            senderAccount = imapAccounts[0];
+        }
+
+        if (!senderAccount) {
+            res.status(404).json({ message: 'Could not determine a sender account.' });
+            return;
+        }
+
+        // Decrypt the password
+        const decryptedPassword = encryptionService.decrypt(senderAccount.account_pass);
+
+        // Create email sender instance
+        const emailSender = new EmailSender({
+            host: senderAccount.imap_host.replace('imap.', 'smtp.'), // Convert IMAP to SMTP host
+            port: 587, // Standard SMTP port
+            secure: false, // Use STARTTLS
+            user: senderAccount.account_mail,
+            pass: decryptedPassword,
+        });
+
+        // Send the email
+        await emailSender.sendMail({
+            to,
+            cc,
+            bcc,
+            subject,
+            text: content,
+            html: content.replace(/\n/g, '<br>'), // Simple HTML conversion
+        });
+
+        res.json({ 
+            message: 'Email sent successfully.',
+            from: senderAccount.account_mail 
+        });
+        return;
+    } catch (error) {
+        console.error('Error sending email:', error);
+        res.status(500).json({ 
+            message: 'Failed to send email.',
+            error: error instanceof Error ? error.message : 'Unknown error'
+        });
         return;
     }
 });
