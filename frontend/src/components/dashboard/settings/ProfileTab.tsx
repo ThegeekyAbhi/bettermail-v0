@@ -7,7 +7,7 @@ export function ProfileTab() {
   const { user, setUser } = useAuthStore();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
-  
+
   const [profileData, setProfileData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -54,7 +54,9 @@ export function ProfileTab() {
             <input
               type="text"
               value={profileData.name}
-              onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+              onChange={(e) =>
+                setProfileData({ ...profileData, name: e.target.value })
+              }
               className="w-full px-4 py-3 rounded-lg border dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:text-zinc-200 border-slate-300/60 bg-slate-50/60 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"
               placeholder="Enter your full name"
             />
@@ -81,7 +83,9 @@ export function ProfileTab() {
             </label>
             <textarea
               value={profileData.bio}
-              onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
+              onChange={(e) =>
+                setProfileData({ ...profileData, bio: e.target.value })
+              }
               rows={4}
               className="w-full px-4 py-3 rounded-lg border dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:text-zinc-200 border-slate-300/60 bg-slate-50/60 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all resize-none"
               placeholder="Tell us about yourself..."
@@ -99,11 +103,13 @@ export function ProfileTab() {
             </button>
 
             {saveMessage && (
-              <p className={`text-sm mt-3 ${
-                saveMessage.includes('successfully')
-                  ? 'text-green-600 dark:text-green-400'
-                  : 'text-red-600 dark:text-red-400'
-              }`}>
+              <p
+                className={`text-sm mt-3 ${
+                  saveMessage.includes('successfully')
+                    ? 'text-green-600 dark:text-green-400'
+                    : 'text-red-600 dark:text-red-400'
+                }`}
+              >
                 {saveMessage}
               </p>
             )}

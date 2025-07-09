@@ -96,8 +96,10 @@ class GeminiService {
             const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
             const prompt = `
-                Based on the following email and context, generate 3-4 concise and relevant reply suggestions.
-                The context may include previous similar emails or replies.
+            You are an intelligent email assistant.
+            - User sent you his query and context.
+                Based on the following email and context, generate 3-4 concise (sort by most relevant and concise /recent ) and relevant reply suggestions.
+                The context may include previous similar emails or replies from the user.
 
                 Context:
                 ${context}
@@ -163,8 +165,18 @@ class GeminiService {
         try {
             const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
-          
-            const result = await model.generateContent(context);
+            const prompt = `
+              Instructions:
+            - You are an intelligent email assistant.
+            - Help the user with their email-related queries based on the provided context.
+            - Use the provided email context to give relevant and helpful responses.
+            - Keep responses concise, helpful, and conversational.
+            - If you use information from the context, cite the email subject or sender.
+
+            Context:
+            ${context}
+            `;
+            const result = await model.generateContent(prompt);
             const response = result.response;
             const chatResponse = response.text();
 

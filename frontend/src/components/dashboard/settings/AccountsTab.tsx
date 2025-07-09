@@ -43,13 +43,17 @@ export function AccountsTab() {
                     {account.account_mail}
                   </div>
                   <div className="text-sm dark:text-zinc-400 text-slate-600 flex items-center gap-2">
-                    <span>{account.imap_host}:{account.user_port}</span>
+                    <span>
+                      {account.imap_host}:{account.user_port}
+                    </span>
                     <span>•</span>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                      account.tls 
-                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-                        : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                    }`}>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                        account.tls
+                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                          : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                      }`}
+                    >
                       {account.tls ? 'TLS Encrypted' : 'Plain'}
                     </span>
                   </div>
@@ -90,7 +94,9 @@ export function AccountsTab() {
                 <Mail className="h-10 w-10 opacity-50" />
               </div>
               <h3 className="font-medium text-lg mb-2">No Email Accounts</h3>
-              <p className="text-sm">Connect your first email account to get started</p>
+              <p className="text-sm">
+                Connect your first email account to get started
+              </p>
             </div>
           )}
         </div>

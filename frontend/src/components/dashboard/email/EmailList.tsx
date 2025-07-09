@@ -119,7 +119,7 @@ export function EmailList({
       {/* Header with User Info */}
       <div className="p-3 sm:p-4 border-b dark:border-zinc-800/50 border-slate-200/60 backdrop-blur-sm">
         <div className="flex items-center justify-between mb-3 sm:mb-4">
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center justify-center gap-2 sm:gap-3">
             {/* User Avatar */}
             <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-slate-600 dark:bg-zinc-600 flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
               {user?.name?.charAt(0)?.toUpperCase() ||

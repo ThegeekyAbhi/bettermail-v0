@@ -2,7 +2,9 @@ import React from 'react';
 import { DashboardNavbar } from '../DashboardNavbar';
 import { DashboardSidebar } from '../DashboardSidebar';
 import { FloatingAIChat } from '@/components/ui/FloatingAIChat';
+import { themeColors } from '@/lib/theme-constants';
 import type { Email } from '@/types/email.types';
+import { useSidebar } from '@/context/SidebarContext';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -13,18 +15,30 @@ export function DashboardLayout({
   children,
   onSelectEmail,
 }: DashboardLayoutProps) {
+  const { isCollapsed } = useSidebar();
+
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
-      <div className="h-14 border-b dark:border-zinc-800/50 border-slate-200/60">
+    <div className={`h-screen flex flex-col ${themeColors.background.primary}`}>
+      <div
+        className={`h-14 border-b ${themeColors.border.primary} flex-shrink-0`}
+      >
         <DashboardNavbar onSelectEmail={onSelectEmail} />
       </div>
 
-      <div className="flex-grow flex overflow-hidden">
-        <div className="hidden md:block w-64 border-r dark:border-zinc-800/50 border-slate-200/60 bg-gradient-to-b dark:from-zinc-950 dark:to-zinc-900 from-white to-slate-50">
+      <div className="flex-1 flex overflow-hidden">
+        <div
+          className={`hidden md:block border-r ${themeColors.border.primary} ${
+            themeColors.background.primary
+          } flex-shrink-0 transition-all duration-300 ease-in-out ${
+            isCollapsed ? 'w-20' : 'w-64'
+          }`}
+        >
           <DashboardSidebar />
         </div>
 
-        <main className="flex-grow overflow-auto bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
+        <main
+          className={`flex-1 ${themeColors.background.primary} overflow-hidden`}
+        >
           {children}
         </main>
       </div>

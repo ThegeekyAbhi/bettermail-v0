@@ -50,7 +50,7 @@ export function NotificationsTab() {
                   </div>
                 </div>
               </div>
-              
+
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
@@ -68,7 +68,8 @@ export function NotificationsTab() {
             Email Notifications
           </h3>
           <p className="text-xs dark:text-blue-300 text-blue-700">
-            Manage how you receive email notifications in your browser and system settings.
+            Manage how you receive email notifications in your browser and
+            system settings.
           </p>
         </div>
       </div>

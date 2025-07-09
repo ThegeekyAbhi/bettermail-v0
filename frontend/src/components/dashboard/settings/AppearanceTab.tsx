@@ -7,28 +7,37 @@ export function AppearanceTab() {
       label: 'Light',
       icon: Sun,
       preview: 'bg-white border-2 border-slate-200',
-      description: 'Clean and bright interface'
+      description: 'Clean and bright interface',
     },
     {
       id: 'dark',
       label: 'Dark',
       icon: Moon,
       preview: 'bg-zinc-900 border-2 border-zinc-700',
-      description: 'Easy on the eyes'
+      description: 'Easy on the eyes',
     },
     {
       id: 'system',
       label: 'System',
       icon: Monitor,
-      preview: 'bg-gradient-to-r from-white to-zinc-900 border-2 border-slate-400',
-      description: 'Match your device settings'
+      preview:
+        'bg-gradient-to-r from-white to-zinc-900 border-2 border-slate-400',
+      description: 'Match your device settings',
     },
   ];
 
   const densities = [
-    { id: 'compact', label: 'Compact', description: 'More content, less space' },
+    {
+      id: 'compact',
+      label: 'Compact',
+      description: 'More content, less space',
+    },
     { id: 'normal', label: 'Normal', description: 'Balanced layout' },
-    { id: 'comfortable', label: 'Comfortable', description: 'More space, easier reading' }
+    {
+      id: 'comfortable',
+      label: 'Comfortable',
+      description: 'More space, easier reading',
+    },
   ];
 
   return (
@@ -53,7 +62,9 @@ export function AppearanceTab() {
                   key={theme.id}
                   className="group p-4 rounded-xl border dark:border-zinc-700/50 border-slate-200/60 hover:border-blue-300 dark:hover:border-blue-700/50 transition-all duration-200 text-left"
                 >
-                  <div className={`w-full h-16 rounded-lg ${theme.preview} mb-3 flex items-center justify-center`}>
+                  <div
+                    className={`w-full h-16 rounded-lg ${theme.preview} mb-3 flex items-center justify-center`}
+                  >
                     <theme.icon className="h-6 w-6 text-slate-400" />
                   </div>
                   <div className="font-medium text-sm dark:text-zinc-200 text-slate-800 mb-1">
@@ -117,7 +128,7 @@ export function AppearanceTab() {
                   className="w-4 h-4 text-blue-600 dark:bg-zinc-700 border-slate-300 dark:border-zinc-600 rounded focus:ring-blue-500"
                 />
               </label>
-              
+
               <label className="flex items-center justify-between p-3 dark:bg-zinc-800/30 bg-slate-50/60 rounded-lg">
                 <div>
                   <div className="text-sm font-medium dark:text-zinc-200 text-slate-800">

@@ -1,9 +1,8 @@
+import { Navigate } from '@tanstack/react-router';
+
 const HomePage = () => {
-    return (
-        <div>
-            <h1>Home Page Placeholder</h1>
-        </div>
-    );
+  // Redirect to dashboard since this is the main app entry point
+  return <Navigate to="/app" />;
 };
 
 export default HomePage;

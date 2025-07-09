@@ -5,6 +5,7 @@ import { AccountsTab } from '@/components/dashboard/settings/AccountsTab';
 import { SecurityTab } from '@/components/dashboard/settings/SecurityTab';
 import { NotificationsTab } from '@/components/dashboard/settings/NotificationsTab';
 import { AppearanceTab } from '@/components/dashboard/settings/AppearanceTab';
+import { themeColors, buttonVariants } from '@/lib/theme-constants';
 
 interface SettingsPageProps {
   onBack: () => void;
@@ -24,35 +25,40 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
+    <div className={`flex flex-col h-full ${themeColors.background.primary}`}>
       {/* Header */}
-      <div className="p-4 border-b dark:border-zinc-800/50 border-slate-200/60 flex items-center gap-4 backdrop-blur-sm">
+      <div
+        className={`p-4 border-b ${themeColors.border.primary} flex items-center gap-4 backdrop-blur-sm`}
+      >
         <button
           onClick={onBack}
-          className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200"
+          className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
+          aria-label="Go back"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <h1 className="text-xl font-semibold dark:text-zinc-100 text-slate-900">
+        <h1 className={`text-xl font-semibold ${themeColors.text.primary}`}>
           Settings
         </h1>
       </div>
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <div className="w-64 border-r dark:border-zinc-800/50 border-slate-200/60 p-4 overflow-y-auto">
-          <nav className="space-y-2">
+        <div
+          className={`w-64 border-r ${themeColors.border.primary} p-4 flex-shrink-0`}
+        >
+          <nav className="space-y-1">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200 ${
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all duration-200 ${
                   activeTab === tab.id
-                    ? 'dark:bg-zinc-800/60 dark:text-zinc-100 bg-white text-slate-900 shadow-sm border dark:border-zinc-700/30 border-slate-200/60'
-                    : 'dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800/30 text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                    ? `${themeColors.background.elevated} ${themeColors.text.primary} shadow-sm border ${themeColors.border.primary}`
+                    : `${themeColors.text.muted} ${themeColors.hover.primary} ${themeColors.hover.text}`
                 }`}
               >
-                <tab.icon className="h-5 w-5" />
+                <tab.icon className="h-4 w-4" />
                 <span className="font-medium">{tab.label}</span>
               </button>
             ))}
@@ -60,7 +66,7 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-6">
           {activeTab === 'profile' && <ProfileTab />}
           {activeTab === 'accounts' && <AccountsTab />}
           {activeTab === 'security' && <SecurityTab />}

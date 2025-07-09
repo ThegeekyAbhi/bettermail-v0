@@ -1,13 +1,15 @@
 import { cn } from '@/lib/utils';
 import { Star, Paperclip, Flag, Tag, User } from 'lucide-react';
 import { useState } from 'react';
+import { themeColors, cardStyles } from '@/lib/theme-constants';
 import {
   getCategoryBadgeStyles,
   getPriorityBadgeStyles,
   isHighAttentionCategory,
+  getLabelColorClass,
   type Category,
   type Priority,
-} from '@/utils/categoryBadges';
+} from '@/utils/badgeUtils.tsx';
 
 interface EmailPreviewProps {
   id: string;
@@ -50,13 +52,6 @@ export function EmailPreview({
     setStarred(!starred);
   };
 
-  const labelColors: Record<string, string> = {
-    work: 'bg-blue-500',
-    personal: 'bg-green-500',
-    finance: 'bg-yellow-500',
-    important: 'bg-red-500',
-  };
-
   // Get enhanced badge styles
   const categoryBadge = category
     ? getCategoryBadgeStyles(category as Category)
@@ -72,45 +67,43 @@ export function EmailPreview({
     <div
       onClick={onClick}
       className={cn(
-        'flex py-3 sm:py-4 px-3 sm:px-4 border-b dark:border-zinc-800/30 border-slate-200/40 dark:hover:bg-zinc-900/40 hover:bg-slate-100/60 cursor-pointer group transition-all duration-200 touch-target',
+        `flex py-2 sm:py-3 items-center justify-center px-3 sm:px-4 border-b ${themeColors.border.secondary} ${themeColors.hover.primary} cursor-pointer group transition-all duration-200`,
         !isRead &&
-          'dark:bg-zinc-900/20 dark:border-zinc-700/40 bg-slate-100/40 border-slate-300/40',
-        isHighAttention && 'ring-1 ring-blue-200 dark:ring-blue-900/50'
+          `${themeColors.background.muted} border-b ${themeColors.border.primary}`,
+        isHighAttention && `ring-1 ring-blue-200 dark:ring-blue-900/50`
       )}
     >
-
-        <button
-          onClick={toggleStar}
-          className="flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200 hover:scale-110 p-1 touch-target"
-        >
-          <Star
-            className={cn(
-              'h-4 w-4 transition-colors duration-200',
-              starred
-                ? 'text-yellow-400 fill-yellow-400'
-                : 'dark:text-zinc-500 dark:hover:text-zinc-400 text-slate-500 hover:text-slate-600'
-            )}
-          />
-        </button>
+      <button
+        onClick={toggleStar}
+        className="flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity duration-200 hover:scale-110 p-1 mr-2"
+        aria-label={starred ? 'Unstar email' : 'Star email'}
+      >
+        <Star
+          className={cn(
+            'h-4 w-4 transition-colors duration-200',
+            starred
+              ? 'text-yellow-400 fill-yellow-400'
+              : `${themeColors.text.subtle} hover:${themeColors.text.muted}`
+          )}
+        />
+      </button>
       {/* User Icon */}
-      <div className="flex items-center mr-2 sm:mr-3">
-        <div className="h-8 w-8 rounded-full bg-slate-600 dark:bg-zinc-600 flex items-center justify-center text-white text-sm font-medium mr-2">
+      <div className="flex items-center mr-3">
+        <div
+          className={`h-7 w-7 rounded-full ${themeColors.background.elevated} flex items-center justify-center ${themeColors.text.secondary} text-xs font-medium border ${themeColors.border.secondary}`}
+        >
           {from?.name?.charAt(0)?.toUpperCase() ||
             from?.email?.charAt(0)?.toUpperCase() ||
             'U'}
         </div>
-
-      
       </div>
 
       <div className="min-w-0 flex-grow">
-        <div className="flex items-center gap-2 mb-1.5">
+        <div className="flex items-center gap-2 mb-1">
           <span
             className={cn(
               'text-sm font-medium truncate flex-1',
-              isRead
-                ? 'dark:text-zinc-300 text-slate-600'
-                : 'dark:text-zinc-100 text-slate-900'
+              isRead ? themeColors.text.secondary : themeColors.text.primary
             )}
           >
             {from?.name}
@@ -137,30 +130,34 @@ export function EmailPreview({
             )}
           </div>
 
-          <span className="text-xs dark:text-zinc-500 text-slate-500 flex-shrink-0 hidden sm:block">
+          <span
+            className={`text-xs ${themeColors.text.subtle} flex-shrink-0 hidden sm:block`}
+          >
             {time}
           </span>
         </div>
 
         <h4
           className={cn(
-            'text-sm truncate mb-1 sm:mb-2 leading-relaxed',
+            'text-sm truncate mb-1 leading-relaxed',
             isRead
-              ? 'dark:text-zinc-400 text-slate-500'
-              : 'dark:text-zinc-200 text-slate-800 font-medium'
+              ? themeColors.text.muted
+              : `${themeColors.text.secondary} font-medium`
           )}
         >
           {subject}
         </h4>
 
         <div className="flex items-center gap-2">
-          <p className="text-xs dark:text-zinc-500 text-slate-500 truncate flex-grow leading-relaxed">
+          <p
+            className={`text-xs ${themeColors.text.subtle} truncate flex-grow leading-relaxed`}
+          >
             {preview}
           </p>
 
           <div className="flex items-center gap-2 shrink-0">
             {hasAttachment && (
-              <Paperclip className="h-3 w-3 dark:text-zinc-500 text-slate-500" />
+              <Paperclip className={`h-3 w-3 ${themeColors.text.subtle}`} />
             )}
 
             {labels.length > 0 && (
@@ -168,9 +165,9 @@ export function EmailPreview({
                 {labels.map((label) => (
                   <span
                     key={label}
-                    className={`h-2 w-2 rounded-full ${
-                      labelColors[label] || 'dark:bg-zinc-500 bg-slate-400'
-                    }`}
+                    className={`h-2 w-2 rounded-full ${getLabelColorClass(
+                      label
+                    )}`}
                   />
                 ))}
               </div>
@@ -181,7 +178,7 @@ export function EmailPreview({
             )}
 
             {/* Mobile: Show time on smaller screens */}
-            <span className="text-xs dark:text-zinc-500 text-slate-500 sm:hidden">
+            <span className={`text-xs ${themeColors.text.subtle} sm:hidden`}>
               {new Date(time).toLocaleDateString()}
             </span>
           </div>

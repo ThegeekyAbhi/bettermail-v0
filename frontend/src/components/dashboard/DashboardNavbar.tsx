@@ -7,6 +7,7 @@ import useAuth from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useOnClickOutside } from '@/hooks/use-click-outside';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { themeColors, buttonVariants } from '@/lib/theme-constants';
 import type { Email } from '@/types/email.types';
 
 interface DashboardNavbarProps {
@@ -40,12 +41,14 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
   };
 
   return (
-    <div className="w-full h-full flex items-center justify-between px-4 bg-gradient-to-r dark:from-zinc-950 dark:to-zinc-900 from-white to-slate-50 border-b dark:border-zinc-800/50 border-slate-200/60">
+    <div
+      className={`w-full h-full flex items-center justify-between px-4 ${themeColors.background.primary} border-b ${themeColors.border.primary}`}
+    >
       <div className="flex items-center gap-3">
         {isMobile && (
           <button
             onClick={toggleMobileMenu}
-            className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200"
+            className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -54,7 +57,9 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
           <span className="h-8 w-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
             <Mail className="h-5 w-5 text-white" />
           </span>
-          <span className="text-lg font-semibold dark:text-zinc-100 text-slate-900 tracking-tight">
+          <span
+            className={`text-lg font-semibold ${themeColors.text.primary} tracking-tight`}
+          >
             BetterMail
           </span>
         </div>
@@ -68,7 +73,8 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
         {isMobile && (
           <button
             onClick={() => setIsSearchActive(!isSearchActive)}
-            className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200"
+            className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
+            aria-label={isSearchActive ? 'Close search' : 'Open search'}
           >
             {isSearchActive ? (
               <span className="h-5 w-5 flex items-center justify-center font-bold text-sm">
@@ -81,7 +87,10 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
             )}
           </button>
         )}
-        <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200 relative">
+        <button
+          className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 relative touch-target-sm`}
+          aria-label="Notifications"
+        >
           <Bell className="h-5 w-5" />
           <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-blue-500 rounded-full animate-pulse"></span>
         </button>
@@ -89,25 +98,32 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
         <div className="relative" ref={userDropdownRef}>
           <button
             onClick={() => setShowUserDropdown(!showUserDropdown)}
-            className="h-8 w-8 rounded-full bg-gradient-to-br dark:from-zinc-700 dark:to-zinc-600 dark:text-zinc-200 dark:hover:from-zinc-600 dark:hover:to-zinc-500 from-slate-200 to-slate-300 text-slate-700 hover:from-slate-300 hover:to-slate-400 flex items-center justify-center transition-all duration-200 dark:border-zinc-600/50 border-slate-400/50"
+            className={`h-8 w-8 rounded-full bg-gradient-to-br ${themeColors.background.elevated} ${themeColors.text.secondary} hover:bg-gradient-to-br ${themeColors.hover.primary} flex items-center justify-center transition-all duration-200 border ${themeColors.border.secondary} touch-target-sm`}
+            aria-label="User menu"
           >
             <User className="h-4 w-4" />
           </button>
 
           {/* User Dropdown */}
           {showUserDropdown && (
-            <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-zinc-900 rounded-lg shadow-lg border dark:border-zinc-800/50 border-slate-200/60 py-1 z-50">
-              <div className="px-3 py-2 border-b dark:border-zinc-800/50 border-slate-200/60">
-                <p className="text-sm font-medium dark:text-zinc-200 text-slate-900">
+            <div
+              className={`absolute right-0 top-full mt-2 w-48 ${themeColors.background.secondary} backdrop-blur-md rounded-lg shadow-lg border ${themeColors.border.primary} py-1 z-50`}
+            >
+              <div
+                className={`px-3 py-2 border-b ${themeColors.border.secondary}`}
+              >
+                <p
+                  className={`text-sm font-medium ${themeColors.text.primary}`}
+                >
                   {user?.name}
                 </p>
-                <p className="text-xs dark:text-zinc-400 text-slate-500">
+                <p className={`text-xs ${themeColors.text.muted}`}>
                   {user?.email}
                 </p>
               </div>
               <Link
                 to="/app/settings"
-                className="flex items-center gap-2 px-3 py-2 text-sm dark:text-zinc-300 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200"
+                className={`flex items-center gap-2 px-3 py-2 text-sm ${themeColors.text.secondary} ${themeColors.hover.primary} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
                 onClick={() => setShowUserDropdown(false)}
               >
                 <Settings className="h-4 w-4" />
@@ -118,7 +134,7 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
                   logout();
                   setShowUserDropdown(false);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm dark:text-zinc-300 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all duration-200"
+                className={`w-full flex items-center gap-2 px-3 py-2 text-sm ${themeColors.text.secondary} ${themeColors.hover.primary} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
               >
                 <LogOut className="h-4 w-4" />
                 Sign out
@@ -135,7 +151,7 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
           onClick={() => setShowMobileMenu(false)}
         >
           <div
-            className="h-full w-64 bg-gradient-to-b dark:from-zinc-950 dark:to-zinc-900 from-white to-slate-50 p-4 transform transition-transform duration-200 border-r dark:border-zinc-800/50 border-slate-200/60"
+            className={`h-full w-64 ${themeColors.background.primary} p-4 transform transition-transform duration-200 border-r ${themeColors.border.primary}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
@@ -143,17 +159,21 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
                 <span className="h-8 w-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
                   <Mail className="h-5 w-5 text-white" />
                 </span>
-                <span className="text-lg font-semibold dark:text-zinc-100 text-slate-900 tracking-tight">
+                <span
+                  className={`text-lg font-semibold ${themeColors.text.primary} tracking-tight`}
+                >
                   BetterMail
                 </span>
               </div>
             </div>
 
             {/* Mobile sidebar content here */}
-            <div className="border-t dark:border-zinc-800/50 border-slate-200/60 pt-4 mt-4">
+            <div
+              className={`border-t ${themeColors.border.secondary} pt-4 mt-4`}
+            >
               <button
                 onClick={logout}
-                className="w-full text-left px-3 py-2.5 text-sm dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-all duration-200"
+                className={`w-full text-left px-3 py-2.5 text-sm ${themeColors.text.muted} ${themeColors.hover.primary} ${themeColors.hover.text} rounded-lg transition-all duration-200 touch-target`}
               >
                 Sign out
               </button>
@@ -169,7 +189,7 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
           onClick={() => setIsSearchActive(false)}
         >
           <div
-            className="p-4 pt-16 bg-gradient-to-b dark:from-zinc-950 dark:to-zinc-900 from-white to-slate-50"
+            className={`p-4 pt-16 ${themeColors.background.primary}`}
             onClick={(e) => e.stopPropagation()}
           >
             <SearchBar
