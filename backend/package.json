@@ -4,8 +4,8 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "start": "drizzle-kit generate && drizzle-kit migrate && tsx server.ts",
-        "build": "npx tsc -b",
+        "start": "tsx server.ts",
+        "build": "drizzle-kit generate && drizzle-kit migrate && npx tsc -b",
         "start:prod": "node dist/server.js",
         "test:services": "tsx test-services.ts",
         "db:generate": "drizzle-kit generate",
