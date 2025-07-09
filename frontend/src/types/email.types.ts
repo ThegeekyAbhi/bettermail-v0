@@ -11,6 +11,7 @@ export interface IMAPAccount {
 }
 
 export interface Email {
+    folder: boolean;
     id: string;
     accountEmail: string;
     emailType: string;

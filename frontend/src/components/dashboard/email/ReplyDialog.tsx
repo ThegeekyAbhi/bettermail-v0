@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Send, Sparkles } from 'lucide-react';
+import { X, Send, Sparkles, Loader2 } from 'lucide-react';
 import { AISuggestions } from './AISuggestions';
-import { cn } from '@/lib/utils';
+import { sendEmail } from '@/services/email.service';
+import { toast } from 'sonner';
 
 interface ReplyDialogProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export function ReplyDialog({
 }: ReplyDialogProps) {
   const [replyContent, setReplyContent] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Auto-resize textarea
   useEffect(() => {
@@ -41,11 +43,26 @@ export function ReplyDialog({
     }
   }, [isOpen]);
 
-  const handleSend = () => {
-    if (replyContent.trim()) {
-      onSend(replyContent.trim());
-      setReplyContent('');
-      onClose();
+  const handleSend = async () => {
+    if (replyContent.trim() && !isSending) {
+      setIsSending(true);
+      try {
+        await sendEmail({
+          to: recipientEmail,
+          subject: `Re: ${subject}`,
+          content: replyContent.trim(),
+        });
+
+        toast.success('Email sent successfully!');
+        onSend(replyContent.trim());
+        setReplyContent('');
+        onClose();
+      } catch (error) {
+        console.error('Failed to send email:', error);
+        toast.error('Failed to send email. Please try again.');
+      } finally {
+        setIsSending(false);
+      }
     }
   };
 
@@ -150,11 +167,20 @@ export function ReplyDialog({
               </button>
               <button
                 onClick={handleSend}
-                disabled={!replyContent.trim()}
+                disabled={!replyContent.trim() || isSending}
                 className="px-6 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 disabled:from-blue-400 disabled:to-blue-400 text-white rounded-lg transition-all duration-200 flex items-center gap-2 text-sm font-medium shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Send className="h-4 w-4" />
-                Send Reply
+                {isSending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    Send Reply
+                  </>
+                )}
               </button>
             </div>
           </div>

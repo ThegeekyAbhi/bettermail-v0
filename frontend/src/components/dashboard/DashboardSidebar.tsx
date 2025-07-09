@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import {
   Inbox,
   Archive,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { themeColors, buttonVariants } from '@/lib/theme-constants';
 import { AccountSwitcher } from './email/AccountSwitcher';
+import { ComposeEmailDialog } from './email/ComposeEmailDialog';
 import { useSidebar } from '@/context/SidebarContext';
 import {
   Tooltip,
@@ -78,6 +80,7 @@ const labelLinks = [
 
 export function DashboardSidebar() {
   const { isCollapsed, toggleSidebar } = useSidebar();
+  const [isComposeOpen, setIsComposeOpen] = useState(false);
 
   return (
     <div
@@ -103,25 +106,25 @@ export function DashboardSidebar() {
         {isCollapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Link
-                to="/app/compose"
+              <button
+                onClick={() => setIsComposeOpen(true)}
                 className={`flex items-center gap-2 rounded-lg ${buttonVariants.primary} text-sm font-medium w-full justify-center p-3`}
               >
                 <Mail className="h-4 w-4" />
-              </Link>
+              </button>
             </TooltipTrigger>
             <TooltipContent side="right">
               <p>Compose</p>
             </TooltipContent>
           </Tooltip>
         ) : (
-          <Link
-            to="/app/compose"
+          <button
+            onClick={() => setIsComposeOpen(true)}
             className={`flex items-center gap-2 rounded-lg ${buttonVariants.primary} text-sm font-medium w-full justify-center px-4 py-3`}
           >
             <Mail className="h-4 w-4" />
             <span>Compose</span>
-          </Link>
+          </button>
         )}
       </div>
 
@@ -206,6 +209,12 @@ export function DashboardSidebar() {
           </Link>
         )}
       </div>
+
+      {/* Compose Email Dialog */}
+      <ComposeEmailDialog
+        isOpen={isComposeOpen}
+        onClose={() => setIsComposeOpen(false)}
+      />
     </div>
   );
 }

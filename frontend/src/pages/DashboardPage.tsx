@@ -38,12 +38,12 @@ export default function DashboardPage() {
     setSelectedEmail(email.id);
 
     // Navigate to the correct folder context based on the email's folder
-    if (email.folder && email.folder !== folder) {
+    if (typeof email.folder === 'string' && email.folder !== folder) {
       setFolder(email.folder);
     }
 
     // Clear any active label if email is from a different context
-    if (email.folder !== 'labels' && label) {
+    if (typeof email.folder === 'string' && email.folder !== 'labels' && label) {
       setLabel(undefined);
     }
   };

@@ -9,6 +9,8 @@ import {
   Check,
 } from 'lucide-react';
 import { useReplyGeneration, useAIChat } from '@/hooks/use-ai';
+import { sendEmail } from '@/services/email.service';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 interface ReplyBoxProps {
@@ -32,6 +34,7 @@ export function ReplyBox({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showAIChat, setShowAIChat] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [isSending, setIsSending] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -58,12 +61,27 @@ export function ReplyBox({
     }
   }, [replyContent]);
 
-  const handleSend = () => {
-    if (replyContent.trim()) {
-      onSend(replyContent.trim());
-      setReplyContent('');
-      setShowSuggestions(false);
-      setShowAIChat(false);
+  const handleSend = async () => {
+    if (replyContent.trim() && !isSending) {
+      setIsSending(true);
+      try {
+        await sendEmail({
+          to: recipientEmail || '',
+          subject: `Re: ${subject}`,
+          content: replyContent.trim(),
+        });
+
+        toast.success('Email sent successfully!');
+        onSend(replyContent.trim());
+        setReplyContent('');
+        setShowSuggestions(false);
+        setShowAIChat(false);
+      } catch (error) {
+        console.error('Failed to send email:', error);
+        toast.error('Failed to send email. Please try again.');
+      } finally {
+        setIsSending(false);
+      }
     }
   };
 
@@ -278,11 +296,20 @@ export function ReplyBox({
           </span>
           <button
             onClick={handleSend}
-            disabled={!replyContent.trim()}
+            disabled={!replyContent.trim() || isSending}
             className="flex items-center gap-1 px-3 py-1.5 bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white text-sm rounded-lg transition-colors disabled:opacity-50"
           >
-            <Send className="h-3 w-3" />
-            Send
+            {isSending ? (
+              <>
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Sending...
+              </>
+            ) : (
+              <>
+                <Send className="h-3 w-3" />
+                Send
+              </>
+            )}
           </button>
         </div>
       </div>

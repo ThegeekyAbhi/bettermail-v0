@@ -91,3 +91,22 @@ export const summarizeEmail = async (emailId: string): Promise<{ summary: string
     const response = await apiClient.post('/email/summarize', { emailId });
     return response.data;
 };
+
+export interface SendEmailRequest {
+    to: string;
+    cc?: string;
+    bcc?: string;
+    subject: string;
+    content: string;
+    accountId?: string;
+}
+
+export interface SendEmailResponse {
+    message: string;
+    from: string;
+}
+
+export const sendEmail = async (emailData: SendEmailRequest): Promise<SendEmailResponse> => {
+    const response = await apiClient.post('/email/send', emailData);
+    return response.data;
+};

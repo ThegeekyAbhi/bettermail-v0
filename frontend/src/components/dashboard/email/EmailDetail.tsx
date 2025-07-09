@@ -114,6 +114,7 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
         <EmailDetailHeader subject={email?.subject} />
         <EmailDetailMetadata
           from={email?.fromName[0]}
+          fromAddress={email?.fromAddress[0]}
           to={email?.toAddress.join(', ')}
           date={
             email?.emailDate

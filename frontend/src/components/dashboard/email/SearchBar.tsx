@@ -10,8 +10,8 @@ interface SearchBarProps {
 
 export function SearchBar({ onSelectEmail }: SearchBarProps) {
   const [inputValue, setInputValue] = useState('');
-  const inputRef = useRef<HTMLElement | null>(null);
-  const searchResultsRef = useRef<HTMLElement | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null!);
+  const searchResultsRef = useRef<HTMLDivElement>(null!);
 
   const {
     setSearchQuery,
