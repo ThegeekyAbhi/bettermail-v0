@@ -139,6 +139,7 @@ export function Safari({
         ) : null}
         {imageSrc && (
           <image
+          className="object-contain w-full h-full p-4 "
             href={imageSrc}
             width="1200"
             height="700"

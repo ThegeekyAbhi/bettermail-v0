@@ -51,10 +51,8 @@ app.get('/', (req: Request, res: Response) => {
 // Initialize all services before starting the server
 const main = (async () => {
     await serviceManager.initialize();
-    app.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`);
-    });
 });
 
-main();
+module.exports = app;
+
 

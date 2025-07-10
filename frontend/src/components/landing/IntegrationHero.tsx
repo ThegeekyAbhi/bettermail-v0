@@ -1,6 +1,6 @@
 // components/IntegrationPanel.tsx
 'use client';
-import { Slack, SendHorizonal, Settings2 } from 'lucide-react';
+import { SendHorizonal, Settings2 } from 'lucide-react';
 // import Image from 'next/image';
 import { MagicCard } from '@/components/magicui/magic-card';
 

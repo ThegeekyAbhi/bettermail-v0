@@ -43,10 +43,10 @@ const ProblemSection = () => {
           viewport={{ once: true }}
           className="text-center mb-16 relative z-10"
         >
-          <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-800 to-neutral-500 dark:from-neutral-200 dark:to-neutral-600 mb-6">
-            Your Inbox is a Leaky Bucket
+          <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-800 to-neutral-500 dark:from-neutral-200 dark:to-neutral-600 mb-2">
+            You’re Not Behind ,Your Inbox Is.
           </h2>
-          <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-md md:text-lg tracking-tight text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
             Traditional email wasn't built for the modern flood of
             communication, leaving you overwhelmed, disorganized, and
             unproductive.

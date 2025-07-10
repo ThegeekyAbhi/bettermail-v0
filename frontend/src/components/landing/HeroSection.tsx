@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion';
 import { Zap, ArrowRight } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import BetterMailMagicCard from '../magicui/better-mail-card';
 
 import UnifiedInbox from './UnifiedComponent';
 
@@ -16,7 +15,7 @@ import IntegrationPanel from './IntegrationHero';
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen w-full overflow-hidden z-10">
+    <section className="relative min-h-screen w-full overflow-hidden z-20">
       <Container className="relative z-10 flex flex-col  lg:flex-row items-center justify-center min-h-screen py-20 gap-2 ">
         {/* Left Content */}
         <div className=" relative flex-1 flex flex-col items-center justify-center max-w-2xl  dark:bg-neutral-900 bg-neutral-50 py-12 min-h-[90vh] min-w-[95vw] rounded-3xl shadow-nerdy">
@@ -30,7 +29,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="inline-flex items-center justify-center  px-4 py-2 mb-0 text-sm font-medium text-blue-700 bg-blue-100/80 border border-blue-200 rounded-full dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50 backdrop-blur-sm"
+            className="inline-flex items-center justify-center z-20 px-4 py-2 mb-0 text-sm font-medium text-blue-700 bg-blue-100/80 border border-blue-200 rounded-full dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50 backdrop-blur-sm"
           >
             <Zap className="w-4 h-4" />
             <span>AI-Powered Email Intelligence</span>
@@ -44,8 +43,8 @@ const HeroSection = () => {
           >
             <h1 className="text-4xl text-center lg:text-6xl font-bold text-slate-900 dark:text-white mb-2 leading-tight">
               AI-Powered Email <br />
-              <span className="inline-flex  items-center gap-2">
-                built for <SparklesText> Productivity.</SparklesText>
+              <span className="inline-flex flex-wrap items-center justify-center gap-2 w-full">
+                built for <SparklesText>Productivity.</SparklesText>
               </span>
             </h1>
             <p className="text-md lg:text-md text-slate-600 tracking-tight dark:text-slate-400 leading-relaxed mb-2">
@@ -99,8 +98,7 @@ const HeroSection = () => {
             animate={{ opacity: 1, x: 0, rotate: 5 }}
             transition={{ duration: 0.4, delay: 0.4 }}
             whileHover={{ rotate: 0, x: 0, right: 0 }}
-
-            className="rounded-2xl cursor-pointer shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="rounded-2xl hidden md:block cursor-pointer shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
           >
             <div className="transform transition-transform duration-300">
               {/* <IntegrationPanel /> */}
@@ -109,14 +107,13 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
-        <div className="absolute bottom-0 left-[-250px] z-0">
+        <div className="absolute bottom-0 left-0 md:left-[-250px] z-0">
           <motion.div
             initial={{ opacity: 0, x: 30, rotate: 2 }}
             animate={{ opacity: 1, x: 0, rotate: 10 }}
             transition={{ duration: 0.4, delay: 0.4 }}
             whileHover={{ rotate: 0, x: 0, right: 0 }}
-
-            className="rounded-2xl cursor-pointer shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="rounded-2xl cursor-pointer  shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
           >
             <div className="transform transition-transform duration-300">
               <InteractiveEmailDemo />
@@ -130,7 +127,7 @@ const HeroSection = () => {
             animate={{ opacity: 1, x: 0, rotate: 10 }}
             transition={{ duration: 0.4, delay: 0.4 }}
             whileHover={{ rotate: 0, x: 0, right: 0 }}
-            className="rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="rounded-2xl shadow-lg hidden md:block shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
           >
             <div className="transform transition-transform cursor-pointer duration-300">
               {/* <UnifiedInbox /> */}

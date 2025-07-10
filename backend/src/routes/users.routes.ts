@@ -1,8 +1,8 @@
 import express, { type Request, type Response } from 'express';
-import { registerUserSchema, loginUserSchema } from '../ValidationSchema/user.validation';
-import { databaseService } from '../services/databaseService';
-import { authService } from '../services/authService';
-import { authMiddleware } from '../middlewares/auth.middleware';
+import { registerUserSchema, loginUserSchema } from '../ValidationSchema/user.validation.js';
+import { databaseService } from '../services/databaseService.js';
+import { authService } from '../services/authService.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 

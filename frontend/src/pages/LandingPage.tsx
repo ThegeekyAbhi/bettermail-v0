@@ -13,9 +13,9 @@ const LandingPage = () => {
     <NavbarDemo>
       <main className="min-h-screen bg-neutral-100 dark:bg-neutral-800">
         <HeroSection />
+        <DemoSection />
         <ProblemSection />
         <FeaturesSection />
-        <DemoSection />
         <TechStackSection />
         <CTASection />
       </main>

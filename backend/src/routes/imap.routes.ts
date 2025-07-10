@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middlewares/auth.middleware';
-import { addImapAccountSchema } from '../ValidationSchema/imap.validation';
-import { imapService } from '../services/imapService';
-import { databaseService } from '../services/databaseService';
-import { encryptionService } from '../services/encryptionService';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { addImapAccountSchema } from '../ValidationSchema/imap.validation.js';
+import { imapService } from '../services/imapService.js';
+import { databaseService } from '../services/databaseService.js';
+import { encryptionService } from '../services/encryptionService.js';
 
 const router = Router();
 

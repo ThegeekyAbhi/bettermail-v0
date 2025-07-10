@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { Menu, X, Mail } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import {
   motion,
   AnimatePresence,
@@ -98,7 +98,7 @@ export const NavBody = ({ children, className }: NavBodyProps) => {
         minWidth: '800px',
       }}
       className={cn(
-        'relative z-[60] mx-auto hidden w-full max-w-7xl flex-row items-center justify-between self-start rounded-full bg-neutral-100 px-4 py-2 lg:flex dark:bg-neutral-950',
+        'relative z-[60] mx-auto hidden w-full max-w-7xl flex-row items-center justify-between self-start rounded-full bg-neutral-50 px-4 py-2 lg:flex dark:bg-neutral-950',
         visible && 'bg-neutral-100/90 dark:bg-neutral-900/80',
         className
       )}
@@ -130,7 +130,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
           {hovered === idx && (
             <motion.div
               layoutId="hovered"
-              className="absolute inset-0 h-full w-full rounded-full bg-slate-100 dark:bg-slate-800"
+              className="absolute inset-0 h-full w-full rounded-full bg-slate-200 dark:bg-slate-800"
             />
           )}
           <span className="relative z-20">{item.name}</span>
@@ -230,7 +230,6 @@ export const NavbarLogo = () => {
       href="#"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal"
     >
-      
       <span className="font-medium text-slate-900 dark:text-slate-100">
         BetterMail
       </span>
