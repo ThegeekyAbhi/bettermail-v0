@@ -11,7 +11,7 @@ import CTASection from '@/components/landing/CTASection';
 const LandingPage = () => {
   return (
     <NavbarDemo>
-      <main className="min-h-screen bg-slate-50 dark:bg-black">
+      <main className="min-h-screen bg-neutral-100 dark:bg-neutral-800">
         <HeroSection />
         <ProblemSection />
         <FeaturesSection />

@@ -6,6 +6,7 @@ import {
   Sparkles,
   CheckCircle,
   Clock,
+  SparkleIcon,
   AlertTriangle,
 } from 'lucide-react';
 import { MagicCard } from '@/components/magicui/magic-card';
@@ -127,7 +128,7 @@ export default function InteractiveEmailDemo() {
       >
         <div className="flex items-center gap-2 mb-4">
           <div className="p-1.5 bg-blue-500/20 rounded-lg">
-            <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <SparkleIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white">

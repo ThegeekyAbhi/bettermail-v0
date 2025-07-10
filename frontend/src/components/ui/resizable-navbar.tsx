@@ -98,8 +98,8 @@ export const NavBody = ({ children, className }: NavBodyProps) => {
         minWidth: '800px',
       }}
       className={cn(
-        'relative z-[60] mx-auto hidden w-full max-w-7xl flex-row items-center justify-between self-start rounded-full bg-white px-4 py-2 lg:flex dark:bg-neutral-950',
-        visible && 'bg-white/90 dark:bg-neutral-900/80',
+        'relative z-[60] mx-auto hidden w-full max-w-7xl flex-row items-center justify-between self-start rounded-full bg-neutral-100 px-4 py-2 lg:flex dark:bg-neutral-950',
+        visible && 'bg-neutral-100/90 dark:bg-neutral-900/80',
         className
       )}
     >
@@ -230,9 +230,7 @@ export const NavbarLogo = () => {
       href="#"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal"
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900">
-        <Mail className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-      </div>
+      
       <span className="font-medium text-slate-900 dark:text-slate-100">
         BetterMail
       </span>
