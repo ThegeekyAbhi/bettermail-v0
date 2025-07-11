@@ -55,8 +55,6 @@ export function SignupForm() {
     }
   };
 
-
-
   return (
     <div className="shadow-input rounded-2xl mx-auto w-full  bg-white p-4 md:p-8 dark:bg-black">
       <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
@@ -98,7 +96,9 @@ export function SignupForm() {
         </LabelInputContainer>
 
         <LabelInputContainer className="mb-8 md:text-md text-xs">
-          <Label className='' htmlFor="password">Password</Label>
+          <Label className="" htmlFor="password">
+            Password
+          </Label>
           <Input
             id="password"
             name="password"
@@ -122,7 +122,6 @@ export function SignupForm() {
         </button>
 
         <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-
       </form>
     </div>
   );
