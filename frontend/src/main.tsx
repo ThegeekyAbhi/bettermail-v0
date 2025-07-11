@@ -21,7 +21,7 @@ const queryClient = new QueryClient({
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <ThemeProvider defaultTheme="dark" storageKey="bettermail-ui-theme">
+    <ThemeProvider defaultTheme="light" storageKey="bettermail-ui-theme">
       <QueryClientProvider client={queryClient}>
         <ActiveAccountProvider>
           <SidebarProvider>

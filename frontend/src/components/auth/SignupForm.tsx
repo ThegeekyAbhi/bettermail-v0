@@ -1,269 +1,179 @@
 'use client';
 import React, { useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { Eye, EyeOff, Mail, User, Lock, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Label } from '../ui/label';
+import { Input } from '../ui/input';
 import { cn } from '@/lib/utils';
-import useAuth from '@/hooks/useAuth';
+import { Github, Mail } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { signupUser } from '@/services/api.service'; // You must create this
 
 export function SignupForm() {
-    const navigate = useNavigate();
-    const { signup } = useAuth();
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        password: '',
-    });
-    const [showPassword, setShowPassword] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-        if (error) setError('');
-    };
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError('');
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError('');
+  };
 
-        if (!formData.name || !formData.email || !formData.password) {
-            setError('All fields are required');
-            return;
-        }
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { name, email, password } = formData;
 
-        if (formData.password.length < 8) {
-            setError('Password must be at least 8 characters long');
-            return;
-        }
+    if (!name || !email || !password) {
+      setError('All fields are required.');
+      return;
+    }
 
-        setIsLoading(true);
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
 
-        try {
-            await signup({
-                name: formData.name,
-                email: formData.email,
-                password: formData.password,
-            });
-            navigate({ to: '/app' });
-        } catch (err: any) {
-            setError(err.message || 'Failed to create account. Please try again.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    try {
+      setLoading(true);
+      const res = await signupUser(name, email, password);
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="relative z-10 w-full max-w-md"
+      if (!res || !(res.token || res.accessToken)) {
+        throw new Error(res.error || 'Signup failed');
+      }
+
+      const token = res.token || res.accessToken;
+      localStorage.setItem('token', token);
+      navigate({ to: '/app' });
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGitHubAuth = () => {
+    console.log('GitHub auth clicked');
+    // GitHub OAuth logic here
+  };
+
+  const handleGoogleAuth = () => {
+    console.log('Google auth clicked');
+    // Google OAuth logic here
+  };
+
+  return (
+    <div className="shadow-input mx-auto w-full max-w-md rounded-none bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
+      <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+        Welcome to BetterMail
+      </h2>
+      <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+        Join thousands of professionals who trust BetterMail for smarter email
+        management with AI-powered features.
+      </p>
+
+      <form className="my-8" onSubmit={handleSubmit}>
+        <LabelInputContainer className="mb-4">
+          <Label htmlFor="name">Full Name</Label>
+          <Input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="John Doe"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
+        </LabelInputContainer>
+
+        <LabelInputContainer className="mb-4">
+          <Label htmlFor="email">Email Address</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="john@example.com"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+        </LabelInputContainer>
+
+        <LabelInputContainer className="mb-8">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="••••••••"
+            value={formData.password}
+            onChange={handleChange}
+            required
+          />
+        </LabelInputContainer>
+
+        {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
         >
-            <div className="rounded-2xl border-slate-800 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl">
-                <div className="mb-8 text-center">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="mb-2 text-3xl font-bold text-slate-200"
-                    >
-                        Join BetterMail
-                    </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="text-slate-400"
-                    >
-                        Create your account and start organizing your inbox intelligently
-                    </motion.p>
-                </div>
+          {loading ? 'Creating Account...' : 'Create Account →'}
+          <BottomGradient />
+        </button>
 
-                {error && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="mb-6 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400"
-                    >
-                        {error}
-                    </motion.div>
-                )}
+        <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                    >
-                        <Label
-                            htmlFor="name"
-                            className="mb-2 block text-slate-300"
-                        >
-                            Full Name
-                        </Label>
-                        <div className="relative">
-                            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <Input
-                                id="name"
-                                name="name"
-                                type="text"
-                                value={formData.name}
-                                onChange={handleInputChange}
-                                className={cn(
-                                    'border-slate-700 bg-slate-800/50 pl-10 text-slate-200 placeholder-slate-400',
-                                    'focus:border-blue-500 focus:ring-blue-500/20'
-                                )}
-                                placeholder="John Doe"
-                                required
-                            />
-                        </div>
-                    </motion.div>
+        <div className="flex flex-col space-y-4">
+          <button
+            className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+            type="button"
+            onClick={handleGitHubAuth}
+          >
+            <Github className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+            <span className="text-sm text-neutral-700 dark:text-neutral-300">
+              Continue with GitHub
+            </span>
+            <BottomGradient />
+          </button>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                    >
-                        <Label htmlFor="email" className="mb-2 block text-slate-300">
-                            Email Address
-                        </Label>
-                        <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <Input
-                                id="email"
-                                name="email"
-                                type="email"
-                                value={formData.email}
-                                onChange={handleInputChange}
-                                className={cn(
-                                    'border-slate-700 bg-slate-800/50 pl-10 text-slate-200 placeholder-slate-400',
-                                    'focus:border-blue-500 focus:ring-blue-500/20'
-                                )}
-                                placeholder="john.doe@example.com"
-                                required
-                            />
-                        </div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 }}
-                    >
-                        <Label
-                            htmlFor="password"
-                            className="mb-2 block text-slate-300"
-                        >
-                            Password
-                        </Label>
-                        <div className="relative">
-                            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <Input
-                                id="password"
-                                name="password"
-                                type={showPassword ? 'text' : 'password'}
-                                value={formData.password}
-                                onChange={handleInputChange}
-                                className={cn(
-                                    'border-slate-700 bg-slate-800/50 pl-10 pr-10 text-slate-200 placeholder-slate-400',
-                                    'focus:border-blue-500 focus:ring-blue-500/20'
-                                )}
-                                placeholder="Create a strong password"
-                                required
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300"
-                            >
-                                {showPassword ? (
-                                    <EyeOff className="h-4 w-4" />
-                                ) : (
-                                    <Eye className="h-4 w-4" />
-                                )}
-                            </button>
-                        </div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                        className="pt-2"
-                    >
-                        <Button
-                            type="submit"
-                            disabled={isLoading}
-                            className={cn(
-                                'w-full bg-blue-600 py-3 font-medium text-white transition-all duration-200 hover:bg-blue-700 group',
-                                isLoading && 'cursor-not-allowed opacity-50'
-                            )}
-                        >
-                            {isLoading ? (
-                                <div className="flex items-center justify-center">
-                                    <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
-                                    Creating Account...
-                                </div>
-                            ) : (
-                                <div className="flex items-center justify-center">
-                                    Create Account
-                                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                                </div>
-                            )}
-                        </Button>
-                    </motion.div>
-                </form>
-
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.6 }}
-                    className="mt-8 text-center"
-                >
-                    <p className="text-slate-400">
-                        Already have an account?{' '}
-                        <Link
-                            to="/login"
-                            className="font-medium text-blue-400 transition-colors hover:text-blue-300"
-                        >
-                            Sign in
-                        </Link>
-                    </p>
-                </motion.div>
-
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.7 }}
-                    className="mt-6 text-center"
-                >
-                    <p className="text-xs text-slate-500">
-                        By creating an account, you agree to our{' '}
-                        <a
-                            href="#"
-                            className="text-blue-400 hover:text-blue-300"
-                        >
-                            Terms of Service
-                        </a>
-                        {' '}and{' '}
-                        <a
-                            href="#"
-                            className="text-blue-400 hover:text-blue-300"
-                        >
-                            Privacy Policy
-                        </a>
-                    </p>
-                </motion.div>
-            </div>
-        </motion.div>
-    );
+          <button
+            className="group/btn cursor-pointer shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+            type="button"
+            onClick={handleGoogleAuth}
+          >` `
+            <Mail className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+            <span className="text-sm text-neutral-700 dark:text-neutral-300">
+              Continue with Google
+            </span>
+            <BottomGradient />
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
+
+const BottomGradient = () => (
+  <>
+    <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
+    <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
+  </>
+);
+
+const LabelInputContainer = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div className={cn('flex w-full flex-col space-y-2', className)}>
+    {children}
+  </div>
+);
