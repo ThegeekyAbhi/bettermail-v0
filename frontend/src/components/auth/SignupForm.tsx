@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Label } from '../ui/label';
 import { Input } from '../ui/input';
 import { cn } from '@/lib/utils';
-import { Github, Mail } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { signupUser } from '@/services/api.service'; // You must create this
 
@@ -56,28 +55,23 @@ export function SignupForm() {
     }
   };
 
-  const handleGitHubAuth = () => {
-    console.log('GitHub auth clicked');
-    // GitHub OAuth logic here
-  };
 
-  const handleGoogleAuth = () => {
-    console.log('Google auth clicked');
-    // Google OAuth logic here
-  };
 
   return (
-    <div className="shadow-input mx-auto w-full max-w-md rounded-none bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
+    <div className="shadow-input rounded-2xl mx-auto w-full  bg-white p-4 md:p-8 dark:bg-black">
       <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
         Welcome to BetterMail
       </h2>
-      <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+      <p className="mt-2 md:hidden md:text-md text-xs  text-neutral-500 dark:text-neutral-300">
+        Create your account to get started with AI-powered email management.
+      </p>
+      <p className="mt-2 hidden md:block max-w-sm text-xs text-neutral-600 dark:text-neutral-300">
         Join thousands of professionals who trust BetterMail for smarter email
         management with AI-powered features.
       </p>
 
-      <form className="my-8" onSubmit={handleSubmit}>
-        <LabelInputContainer className="mb-4">
+      <form className="my-8 " onSubmit={handleSubmit}>
+        <LabelInputContainer className="mb-4 md:text-md md:text-md text-xs">
           <Label htmlFor="name">Full Name</Label>
           <Input
             id="name"
@@ -90,7 +84,7 @@ export function SignupForm() {
           />
         </LabelInputContainer>
 
-        <LabelInputContainer className="mb-4">
+        <LabelInputContainer className="mb-4 md:text-md text-xs">
           <Label htmlFor="email">Email Address</Label>
           <Input
             id="email"
@@ -103,8 +97,8 @@ export function SignupForm() {
           />
         </LabelInputContainer>
 
-        <LabelInputContainer className="mb-8">
-          <Label htmlFor="password">Password</Label>
+        <LabelInputContainer className="mb-8 md:text-md text-xs">
+          <Label className='' htmlFor="password">Password</Label>
           <Input
             id="password"
             name="password"
@@ -121,7 +115,7 @@ export function SignupForm() {
         <button
           type="submit"
           disabled={loading}
-          className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className="group/btn text-sm relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
         >
           {loading ? 'Creating Account...' : 'Create Account →'}
           <BottomGradient />
@@ -129,31 +123,6 @@ export function SignupForm() {
 
         <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
-        <div className="flex flex-col space-y-4">
-          <button
-            className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
-            type="button"
-            onClick={handleGitHubAuth}
-          >
-            <Github className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-            <span className="text-sm text-neutral-700 dark:text-neutral-300">
-              Continue with GitHub
-            </span>
-            <BottomGradient />
-          </button>
-
-          <button
-            className="group/btn cursor-pointer shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
-            type="button"
-            onClick={handleGoogleAuth}
-          >` `
-            <Mail className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-            <span className="text-sm text-neutral-700 dark:text-neutral-300">
-              Continue with Google
-            </span>
-            <BottomGradient />
-          </button>
-        </div>
       </form>
     </div>
   );

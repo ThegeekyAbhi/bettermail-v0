@@ -14,20 +14,25 @@ function AuthModal({ type, trigger }: AuthModalProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="  md:min-w-screen max-h-[300px] md:h-screen  flex items-center justify-center p-0 overflow-hidden bg-transparent  border-gray-800">
-        <div className="flex relative  nd:max-h-full w-screen flex-col items-center justify-center overflow-hidden rounded-md  ">
+      <DialogContent className="max-w-none w-full md:max-h-screen shadow-nerdy p-0 m-0 border-0   backdrop:blur-sm">
+        <div className="relative w-full bg- bg-transparent flex flex-col items-center justify-center overflow-hidden">
+          {/* Background Sparkles */}
           <SparklesCore
             id={`tsparticles-${type}`}
             background="transparent"
             minSize={0.6}
             maxSize={1.4}
             particleDensity={100}
-            className="h-screen w-screen absolute opacity-50 inset-0"
+            className="absolute inset-0 w-full h-full opacity-30"
             particleColor="#FFFFFF"
           />
-          {/* <AuthNavbar /> */}
-          <div className="relative w-full h-full opacity-100 z-[100] mt-16 flex flex-col items-center gap-6">
-            {type === 'signup' ? <SignupForm /> : <LoginForm />}
+
+          {/* Content Container */}
+          <div className="relative z-10 w-full mx-auto px-4 py-8 flex flex-col items-center justify-center">
+            {/* Form Container */}
+            <div className="w-full bg-transparent rounded-2xl border shadow-2xl">
+              {type === 'signup' ? <SignupForm /> : <LoginForm />}
+            </div>
           </div>
         </div>
       </DialogContent>

@@ -9,33 +9,8 @@ import {
   SparklesIcon,
   RocketIcon,
 } from 'lucide-react';
-
-// Aliases for consistent naming throughout the file
-const IconInbox = InboxIcon;
-const IconBrain = BrainCircuitIcon;
-const IconMap = MapIcon;
-const IconBolt = ZapIcon;
-const IconSparkles = SparklesIcon;
-const IconRocket = RocketIcon;
-import { motion } from 'motion/react';
+import { motion } from 'framer-motion';
 import { useState } from 'react';
-
-export default function FeaturesSection() {
-  return (
-    <BentoGrid className="mt-16 z-[100] mx-auto md:auto-rows-[25rem]">
-      {items.map((item, i) => (
-        <BentoGridItem
-          key={i}
-          title={item.title}
-          description={item.description}
-          header={item.header}
-          className={cn('[&>p:text-lg] min-h-[400px] ', item.className)}
-          icon={item.icon}
-        />
-      ))}
-    </BentoGrid>
-  );
-}
 
 // Unified Communication - Multi-Account Inbox
 const UnifiedInboxSkeleton = () => {
@@ -49,7 +24,7 @@ const UnifiedInboxSkeleton = () => {
     <motion.div
       initial="initial"
       whileHover="animate"
-      className="flex flex-1 w-xs max-w-xs h-full min-h-[6rem] dark:bg-dot-white/[0.2] bg-dot-black/[0.2] flex-col space-y-3 p-4 mx-auto"
+      className="flex flex-1 w-full h-full min-h-[6rem] dark:bg-dot-white/[0.2] bg-dot-black/[0.2] flex-col space-y-3 p-4"
     >
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
@@ -186,7 +161,7 @@ const SmartRepliesSkeleton = () => {
 
       <div className="space-y-2">
         <span className="text-xs text-neutral-500 flex items-center">
-          <IconSparkles className="h-3 w-3 mr-1" />
+          <SparklesIcon className="h-3 w-3 mr-1" />
           Smart Replies
         </span>
 
@@ -425,78 +400,95 @@ const FollowUpSkeleton = () => {
   );
 };
 
-const items = [
-  {
-    title: 'Unified Communication Hub',
-    description: (
-      <span className="text-sm">
-        Manage all your email accounts in one smart inbox with unified threading
-        and cross-platform integrations.
-      </span>
-    ),
-    header: <UnifiedInboxSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconInbox className="h-4 w-4 text-neutral-500" />,
-  },
-  {
-    title: 'Command Palette & Shortcuts',
-    description: (
-      <span className="text-sm">
-        Handle everything with keyboard shortcuts - like Spotlight for your
-        inbox with lightning-fast actions.
-      </span>
-    ),
-    header: <CommandPaletteSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconMap className="h-4 w-4 text-neutral-500" />,
-  },
-  {
-    title: 'AI Email Summarization',
-    description: (
-      <span className="text-sm">
-        Instantly generate TL;DR summaries for long threads and newsletters with
-        one click.
-      </span>
-    ),
-    header: <AISummarizationSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconBrain className="h-4 w-4 text-neutral-500" />,
-  },
-  {
-    title: 'Smart Replies & Classification',
-    description: (
-      <span className="text-sm">
-        AI suggests contextual responses and automatically labels emails by
-        priority and category.
-      </span>
-    ),
-    header: <SmartRepliesSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconSparkles className="h-4 w-4 text-neutral-500" />,
-  },
+// Features Section Component
+export const FeaturesSection = () => {
+  const items = [
+    {
+      title: 'Unified Communication Hub',
+      description: (
+        <span className="text-sm">
+          Manage all your email accounts in one smart inbox with unified
+          threading and cross-platform integrations.
+        </span>
+      ),
+      header: <UnifiedInboxSkeleton />,
+      className: 'md:col-span-1',
+      icon: <InboxIcon className="h-4 w-4 text-neutral-500" />,
+    },
+    {
+      title: 'Command Palette & Shortcuts',
+      description: (
+        <span className="text-sm">
+          Handle everything with keyboard shortcuts - like Spotlight for your
+          inbox with lightning-fast actions.
+        </span>
+      ),
+      header: <CommandPaletteSkeleton />,
+      className: 'md:col-span-1',
+      icon: <MapIcon className="h-4 w-4 text-neutral-500" />,
+    },
+    {
+      title: 'AI Email Summarization',
+      description: (
+        <span className="text-sm">
+          Instantly generate TL;DR summaries for long threads and newsletters
+          with one click.
+        </span>
+      ),
+      header: <AISummarizationSkeleton />,
+      className: 'md:col-span-1',
+      icon: <BrainCircuitIcon className="h-4 w-4 text-neutral-500" />,
+    },
+    {
+      title: 'Smart Replies & Classification',
+      description: (
+        <span className="text-sm">
+          AI suggests contextual responses and automatically labels emails by
+          priority and category.
+        </span>
+      ),
+      header: <SmartRepliesSkeleton />,
+      className: 'md:col-span-1',
+      icon: <SparklesIcon className="h-4 w-4 text-neutral-500" />,
+    },
+    {
+      title: 'Cross-Platform Integrations',
+      description: (
+        <span className="text-sm">
+          Connect with Slack, Notion, Trello, and Google Calendar. Send emails
+          as messages, create tasks from emails.
+        </span>
+      ),
+      header: <IntegrationsSkeleton />,
+      className: 'md:col-span-1',
+      icon: <RocketIcon className="h-4 w-4 text-neutral-500" />,
+    },
+    {
+      title: 'Follow-Up Detection',
+      description: (
+        <span className="text-sm">
+          Never drop the ball again. AI detects emails that need responses and
+          reminds you at the perfect time.
+        </span>
+      ),
+      header: <FollowUpSkeleton />,
+      className: 'md:col-span-1',
+      icon: <ZapIcon className="h-4 w-4 text-neutral-500" />,
+    },
+  ];
 
-  {
-    title: 'Cross-Platform Integrations',
-    description: (
-      <span className="text-sm">
-        Connect with Slack, Notion, Trello, and Google Calendar. Send emails as
-        messages, create tasks from emails.
-      </span>
-    ),
-    header: <IntegrationsSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconRocket className="h-4 w-4 text-neutral-500" />,
-  },
-  {
-    title: 'Follow-Up Detection',
-    description: (
-      <span className="text-sm">
-        Never drop the ball again. AI detects emails that need responses and
-        reminds you at the perfect time.
-      </span>
-    ),
-    header: <FollowUpSkeleton />,
-    className: 'md:col-span-1',
-    icon: <IconBolt className="h-4 w-4 text-neutral-500" />,
-  },
-];
+  return (
+    <BentoGrid className="mt-8 sm:mt-12 lg:mt-16 z-[100] mx-auto md:auto-rows-[25rem]">
+      {items.map((item, i) => (
+        <BentoGridItem
+          key={i}
+          title={item.title}
+          description={item.description}
+          header={item.header}
+          className={cn('min-h-[350px] sm:min-h-[400px]', item.className)}
+          icon={item.icon}
+        />
+      ))}
+    </BentoGrid>
+  );
+};

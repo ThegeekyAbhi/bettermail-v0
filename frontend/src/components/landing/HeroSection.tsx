@@ -15,16 +15,17 @@ import { SignupModal } from '../AuthModals';
 
 const HeroSection = () => {
   return (
-    <section className="relative  w-screen bg-neutral-100 h-[85vh] md:h-screen dark:bg-neutral-900 overflow-hidden z-20 mb-12 ">
-      <Container className="relative z-10 w-screen h-screen flex flex-col lg:flex-row items-center md:justify-center min-h-screen rounded-3xl lg:px-8">
-        {/* Left Content */}
-        <div className="relative w-screen h-screen flex-1 flex   flex-col md:h-[90vh] md:min-w-[95vw] mt-10 md:mt-0 items-center justify-start  dark:bg-neutral-900 bg-neutral-50 py-8 sm:py-12 lg:py-16 px-6 sm:px-8 lg:px-12  lg:min-h-[90vh] rounded-2xl sm:rounded-3xl shadow-nerdy">
+    <section className="relative w-full min-h-screen bg-neutral-100 dark:bg-neutral-900 overflow-hidden z-20 mb-12">
+      <Container className="relative z-10 w-full h-full flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
+        {/* Main Content */}
+        <div className="relative w-full max-w-7xl flex flex-col items-center justify-center bg-neutral-50 dark:bg-neutral-900 py-8 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-12 min-h-[80vh] lg:min-h-[90vh] rounded-2xl sm:rounded-3xl shadow-nerdy">
           <DotPattern
-            className="absolute flex h-screen w-screen rounded-3xl p-4 items-center justify-center inset-0 z-0 opacity-30 md:h-[90vh] md:w-[95vw] sm:opacity-50 lg:opacity-70 dark:opacity-30 lg:dark:opacity-50"
+            className="absolute inset-0 z-0 opacity-30 sm:opacity-50 lg:opacity-70 dark:opacity-30 lg:dark:opacity-50 rounded-2xl sm:rounded-3xl"
             height={18}
             width={18}
           />
 
+          {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -35,38 +36,39 @@ const HeroSection = () => {
             <span>AI-Powered Email Intelligence</span>
           </motion.div>
 
+          {/* Main Heading */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative z-20 mb-5 sm:mb-10 lg:mb-12 text-center flex flex-col items-center justify-center gap-3 sm:gap-4"
+            className="relative z-20 mb-6 sm:mb-8 lg:mb-10 text-center flex flex-col items-center justify-center gap-3 sm:gap-4"
           >
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-slate-900 dark:text-white leading-tight sm:leading-tight lg:leading-tight">
-              <span className="block md:mt-2  sm:mt-3">
-                AI-Powered Email <br />
-                Built For
-                <SparklesText className="text-3xl text-blue-300 inline ml-2 sm:text-3xl md:text-4xl lg:text-5xl xl:text-5xl">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-slate-900 dark:text-white leading-tight max-w-4xl">
+              <span className="block">
+                AI-Powered Email <br /> Built For{' '}
+                <SparklesText className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-blue-300 inline">
                   Productivity.
                 </SparklesText>
               </span>
             </h1>
-            <p className="text-xs sm:text-base lg:text-lg text-slate-600 dark:text-slate-400 leading-relaxed md:max-w-xl sm:max-w-2xl  px-2 sm:px-0">
-              BetterMail’s AI sorts and prioritizes your inbox, so you can focus
+            <p className="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl px-2 sm:px-0">
+              BetterMail's AI sorts and prioritizes your inbox, so you can focus
               on what matters.
             </p>
           </motion.div>
 
+          {/* CTA Button */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="relative z-20 flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-10 lg:mb-12 sm:w-auto"
+            className="relative z-20 flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8 lg:mb-10 w-full sm:w-auto"
           >
             <SignupModal
               trigger={
                 <Button
                   size="lg"
-                  className="bg-blue-600 max-w-2xl cursor-pointer group hover:bg-blue-700 text-white md:px-5 px-2 sm:px-2 py-3 sm:py-4 rounded-xl h-12 sm:h-14 text-sm sm:text-base font-medium  "
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl h-12 sm:h-14 text-sm sm:text-base font-medium transition-all duration-200 group w-full sm:w-auto"
                 >
                   Start Free Trial
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-200" />
@@ -75,61 +77,58 @@ const HeroSection = () => {
             />
           </motion.div>
 
+          {/* Features Text */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="relative z-20 flex  gap-0 flex-row items-center  sm:gap-6 text-xs sm:text-sm text-slate-600 dark:text-slate-400"
+            className="relative z-20 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 text-xs sm:text-sm text-slate-600 dark:text-slate-400"
           >
-            <span className="text-center  md:block sm:text-left">
-              No credit card required |
+            <span className="text-center sm:text-left">
+              No credit card required
             </span>
             <div className="hidden sm:block h-4 w-px bg-slate-300 dark:bg-slate-700" />
-            <span className="text-center sm:text-left ml-2">
-              {' '}
-              Free 14-day trial
-            </span>
+            <span className="text-center sm:text-left">Free 14-day trial</span>
           </motion.div>
         </div>
 
-        {/* Right Content - Interactive Demo - Desktop Only */}
-        <div className="absolute bottom-16 sm:bottom-20 lg:bottom-28 right-[-200px] sm:right-[-250px] z-0">
+        {/* Desktop Demo Components - Only visible on large screens */}
+        <div className="hidden lg:block absolute inset-0 pointer-events-none">
+          {/* Bottom Right Component */}
           <motion.div
             initial={{ opacity: 0, x: 30, rotate: 2 }}
             animate={{ opacity: 1, x: 0, rotate: 5 }}
             transition={{ duration: 0.4, delay: 0.4 }}
             whileHover={{ rotate: 0, x: 0 }}
-            className="rounded-2xl hidden lg:block cursor-pointer shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="absolute bottom-20 right-[-150px] xl:right-[-200px] z-0 pointer-events-auto"
           >
-            <div className="transform transition-transform duration-300">
+            <div className="rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden cursor-pointer transition-transform duration-300">
               <UnifiedInbox />
             </div>
           </motion.div>
-        </div>
 
-        <div className="absolute bottom-0 left-[-200px] sm:left-[-250px] z-0">
+          {/* Bottom Left Component */}
           <motion.div
-            initial={{ opacity: 0, x: 30, rotate: 2 }}
-            animate={{ opacity: 1, x: 0, rotate: 10 }}
-            transition={{ duration: 0.4, delay: 0.4 }}
+            initial={{ opacity: 0, x: -30, rotate: -2 }}
+            animate={{ opacity: 1, x: 0, rotate: -5 }}
+            transition={{ duration: 0.4, delay: 0.5 }}
             whileHover={{ rotate: 0, x: 0 }}
-            className="rounded-2xl hidden lg:block cursor-pointer shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="absolute bottom-20 left-[-150px] xl:left-[-200px] z-0 pointer-events-auto"
           >
-            <div className="transform transition-transform duration-300">
+            <div className="rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden cursor-pointer transition-transform duration-300">
               <InteractiveEmailDemo />
             </div>
           </motion.div>
-        </div>
 
-        <div className="absolute top-16 sm:top-20 lg:top-28 right-[-200px] sm:right-[-250px] z-0">
+          {/* Top Right Component */}
           <motion.div
             initial={{ opacity: 0, x: 30, rotate: 2 }}
-            animate={{ opacity: 1, x: 0, rotate: 10 }}
-            transition={{ duration: 0.4, delay: 0.4 }}
+            animate={{ opacity: 1, x: 0, rotate: 8 }}
+            transition={{ duration: 0.4, delay: 0.6 }}
             whileHover={{ rotate: 0, x: 0 }}
-            className="rounded-2xl shadow-lg hidden lg:block shadow-slate-200/50 dark:shadow-black/20 overflow-hidden"
+            className="absolute top-20 right-[-150px] xl:right-[-200px] z-0 pointer-events-auto"
           >
-            <div className="transform transition-transform cursor-pointer duration-300">
+            <div className="rounded-2xl shadow-lg shadow-slate-200/50 dark:shadow-black/20 overflow-hidden cursor-pointer transition-transform duration-300">
               <IntegrationPanel />
             </div>
           </motion.div>
