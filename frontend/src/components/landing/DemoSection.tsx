@@ -33,17 +33,17 @@ const DemoSection = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-16 relative z-10"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-              BetterMail Works{' '}
-              <span className="text-blue-600">Out of the Box</span>
+            <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-800 to-neutral-500 dark:from-neutral-200 dark:to-neutral-600 mb-2">
+              BetterMail ,Works out of the box.
             </h2>
-            <p className="mt-4 text-slate-600 dark:text-slate-400 text-md max-w-2xl mx-auto">
-              From first click to full clarity — see how fast your inbox becomes
-              useful again.
+            <p className="text-xs max-w-2xl md:text-lg tracking-tight text-slate-600 dark:text-slate-400 md:max-w-3xl mx-auto leading-relaxed">
+              Traditional email wasn't built for the modern flood of
+              communication, leaving you overwhelmed, disorganized, and
+              unproductive.
             </p>
           </motion.div>
 
@@ -63,7 +63,7 @@ const DemoSection = () => {
           </motion.div>
 
           {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="  hidden md:grid grid-cols-1 md:grid-cols-3 gap-8">
             {stats.map((stat, index) => (
               <motion.div
                 key={index}

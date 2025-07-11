@@ -15,10 +15,10 @@ import { SignupModal } from '../AuthModals';
 
 const HeroSection = () => {
   return (
-    <section className="relative w-full min-h-screen bg-neutral-100 dark:bg-neutral-900 overflow-hidden z-20 mb-12">
-      <Container className="relative z-10 w-full h-full flex flex-col items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
+    <section className="relative w-full  bg-neutral-100 dark:bg-neutral-900 overflow-hidden z-20 mb-6">
+      <Container className="relative z-10 w-full h-full flex flex-col items-center justify-between  px-4 sm:px-6 lg:px-8">
         {/* Main Content */}
-        <div className="relative w-full max-w-7xl flex flex-col items-center justify-center bg-neutral-50 dark:bg-neutral-900 py-8 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-12 min-h-[80vh] lg:min-h-[90vh] rounded-2xl sm:rounded-3xl shadow-nerdy">
+        <div className="relative py-32 w-full max-w-7xl flex flex-col items-center justify-center bg-neutral-50 dark:bg-neutral-900  sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-12  p lg:min-h-[90vh] rounded-2xl sm:rounded-3xl shadow-nerdy">
           <DotPattern
             className="absolute inset-0 z-0 opacity-30 sm:opacity-50 lg:opacity-70 dark:opacity-30 lg:dark:opacity-50 rounded-2xl sm:rounded-3xl"
             height={18}
@@ -41,12 +41,12 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative z-20 mb-6 sm:mb-8 lg:mb-10 text-center flex flex-col items-center justify-center gap-3 sm:gap-4"
+            className="relative z-20 mb-6 sm:mb-8 lg:mb-10 text-center text-3xl md:text-xl flex flex-col items-center justify-center gap-3 sm:gap-4"
           >
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-slate-900 dark:text-white leading-tight max-w-4xl">
+            <h1 className="text-4xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-slate-900 dark:text-white leading-tight max-w-4xl">
               <span className="block">
                 AI-Powered Email <br /> Built For{' '}
-                <SparklesText className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-blue-300 inline">
+                <SparklesText className="text-5xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-blue-300 inline">
                   Productivity.
                 </SparklesText>
               </span>
@@ -56,6 +56,8 @@ const HeroSection = () => {
               on what matters.
             </p>
           </motion.div>
+
+
 
           {/* CTA Button */}
           <motion.div
@@ -92,8 +94,11 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
+  
         {/* Desktop Demo Components - Only visible on large screens */}
         <div className="hidden lg:block absolute inset-0 pointer-events-none">
+
+         
           {/* Bottom Right Component */}
           <motion.div
             initial={{ opacity: 0, x: 30, rotate: 2 }}
