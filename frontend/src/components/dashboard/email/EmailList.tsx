@@ -1,4 +1,4 @@
-import {  useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { EmailPreview } from './EmailPreview';
 import {
   RefreshCw,
@@ -6,6 +6,8 @@ import {
   Check,
   MoreHorizontal,
   Inbox,
+  Search,
+  Filter,
 } from 'lucide-react';
 import { useInfiniteEmails, useSyncEmails } from '@/hooks/use-emails';
 import {
@@ -71,7 +73,7 @@ export function EmailList({
 
     const option = {
       threshold: 0.1,
-      rootMargin: '200px', // Increased rootMargin for earlier loading
+      rootMargin: '200px',
     };
     const observer = new IntersectionObserver(handleObserver, option);
     observer.observe(element);
@@ -100,7 +102,11 @@ export function EmailList({
 
   // Show loading state
   if (isLoading) {
-    return <LoadingIndicator />;
+    return (
+      <div className="flex items-center justify-center h-full">
+        <LoadingIndicator />
+      </div>
+    );
   }
 
   // Show error state
@@ -114,72 +120,80 @@ export function EmailList({
   }
 
   return (
-    <div className="flex flex-col h-full border-r dark:border-zinc-800/50 border-slate-200/60 bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
-      {/* Header with User Info */}
-      <div className="p-3 sm:p-4 border-b dark:border-zinc-800/50 border-slate-200/60 backdrop-blur-sm">
-        <div className="flex items-center justify-between mb-3 sm:mb-4">
-          <div className="flex items-center justify-center gap-2 sm:gap-3">
-            {/* User Avatar */}
-            <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-slate-600 dark:bg-zinc-600 flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
+    <div className="flex flex-col h-full">
+      {/* Header Section */}
+      <div className="flex-shrink-0 p-4 space-y-4 border-b border-slate-200/60 dark:border-zinc-800/50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-sm">
+        {/* User Info & Folder */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 dark:from-zinc-600 dark:to-zinc-700 flex items-center justify-center text-white text-sm font-medium shadow-sm">
               {user?.name?.charAt(0)?.toUpperCase() ||
                 user?.email?.charAt(0)?.toUpperCase() ||
                 'U'}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <Inbox className="h-4 w-4 dark:text-zinc-400 text-slate-600" />
-                <h2 className="text-lg sm:text-xl font-semibold dark:text-zinc-100 text-slate-900 capitalize tracking-tight truncate">
+                <Inbox className="h-4 w-4 text-slate-600 dark:text-zinc-400" />
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100 capitalize tracking-tight">
                   {folder}
                 </h2>
               </div>
-              <p className="text-xs dark:text-zinc-500 text-slate-500 truncate">
+              <p className="text-xs text-slate-500 dark:text-zinc-500 truncate">
                 {activeAccount?.account_mail || 'Select an account'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <div className="text-xs sm:text-sm dark:text-zinc-400 dark:bg-zinc-800/30 text-slate-600 bg-slate-200/60 px-2 py-1 rounded-md whitespace-nowrap">
+          {/* Unread Count Badge */}
+          <div className="flex items-center gap-2">
+            <div className="px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800/50 rounded-full border border-slate-200/60 dark:border-zinc-700/50">
               {unreadCount} unread
             </div>
           </div>
         </div>
+
+        {/* Action Bar */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all duration-200">
+              <Check className="h-4 w-4" />
+            </button>
+            <button
+              onClick={handleRefresh}
+              disabled={syncEmailsMutation.isPending || isFetchingNextPage}
+              className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 disabled:opacity-50 transition-all duration-200"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${
+                  syncEmailsMutation.isPending || isFetchingNextPage
+                    ? 'animate-spin'
+                    : ''
+                }`}
+              />
+            </button>
+            <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all duration-200">
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all duration-200">
+              <Search className="h-4 w-4" />
+            </button>
+            <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all duration-200">
+              <Filter className="h-4 w-4" />
+            </button>
+            <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800/60 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all duration-200">
+              <ChevronDown className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Action Bar */}
-      <div className="p-2 sm:p-3 border-b dark:border-zinc-800/50 border-slate-200/60 flex items-center justify-between backdrop-blur-sm">
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200 touch-target">
-            <Check className="h-4 w-4" />
-          </button>
-          <button
-            onClick={handleRefresh}
-            disabled={syncEmailsMutation.isPending || isFetchingNextPage}
-            className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-50 transition-all duration-200 touch-target"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${
-                syncEmailsMutation.isPending || isFetchingNextPage
-                  ? 'animate-spin'
-                  : ''
-              }`}
-            />
-          </button>
-          <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200 touch-target">
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <button className="p-2 rounded-lg dark:hover:bg-zinc-800/60 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all duration-200 touch-target">
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-zinc-700 scrollbar-track-transparent">
+      {/* Email List */}
+      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300/60 dark:scrollbar-thumb-zinc-700/60 scrollbar-track-transparent">
         {emails.length > 0 ? (
-          <>
+          <div className="divide-y divide-slate-200/60 dark:divide-zinc-800/50">
             {emails.map((email: Email) => (
               <EmailPreview
                 key={email.id}
@@ -192,9 +206,9 @@ export function EmailList({
                 preview={email.bodyPlain || ''}
                 time={new Date(email.emailDate).toLocaleString()}
                 isRead={email.flags?.includes('\\Seen') || false}
-                isStarred={false} // Not available in API response
-                hasAttachment={false} // Not available in API response
-                labels={[]} // Not available in API response
+                isStarred={false}
+                hasAttachment={false}
+                labels={[]}
                 category={email.category}
                 priority={email.priority}
                 tags={email.tags}
@@ -202,34 +216,36 @@ export function EmailList({
               />
             ))}
 
-            {/* Load more trigger */}
+            {/* Load More Indicator */}
             <div
               ref={loadMoreRef}
-              className="min-h-[80px] flex items-center justify-center"
+              className="flex items-center justify-center py-8"
             >
               {isFetchingNextPage && <LoadingMoreEmails />}
               {!hasNextPage && !isFetchingNextPage && emails.length > 0 && (
-                <div className="text-zinc-500 text-sm py-6 text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-800/30 rounded-lg border border-zinc-700/30">
-                    <div className="w-2 h-2 bg-zinc-600 rounded-full"></div>
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 text-sm text-slate-500 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-900/50 rounded-lg border border-slate-200/60 dark:border-zinc-800/50">
+                    <div className="w-1.5 h-1.5 bg-slate-400 dark:bg-zinc-600 rounded-full"></div>
                     <span>All emails loaded</span>
                   </div>
                 </div>
               )}
               {hasNextPage && !isFetchingNextPage && (
-                <div className="text-zinc-500 text-sm py-4 text-center">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-800/20 rounded-md text-xs">
-                    <span>Scroll to load more</span>
+                <div className="text-center">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 text-xs text-slate-400 dark:text-zinc-600 bg-slate-50/50 dark:bg-zinc-900/30 rounded-md">
+                    <span>Scroll for more</span>
                   </div>
                 </div>
               )}
             </div>
-          </>
+          </div>
         ) : (
-          <EmptyMailbox
-            message={`Your ${folder} is empty`}
-            subMessage={'New emails will appear here'}
-          />
+          <div className="flex items-center justify-center h-full">
+            <EmptyMailbox
+              message={`Your ${folder} is empty`}
+              subMessage="New emails will appear here"
+            />
+          </div>
         )}
       </div>
     </div>

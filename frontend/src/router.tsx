@@ -39,7 +39,7 @@ const appLayoutRoute = createRoute({
   path: 'app',
   component: () => (
     // <Navbar>
-    <div className="px-10 mt-4">
+    <div className="">
       <Outlet />
     </div>
     // </Navbar>

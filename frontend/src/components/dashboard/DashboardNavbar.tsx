@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { Bell, Mail, Menu, User, Settings, LogOut } from 'lucide-react';
+import { Mail, Menu, User, Settings, LogOut, Search, X } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import useAuth from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -12,9 +12,13 @@ import type { Email } from '@/types/email.types';
 
 interface DashboardNavbarProps {
   onSelectEmail?: (email: Email) => void;
+  onToggleSidebar?: () => void; // Add callback for sidebar toggle
 }
 
-export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
+export function DashboardNavbar({
+  onSelectEmail,
+  onToggleSidebar,
+}: DashboardNavbarProps) {
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const { user } = useAuthStore();
@@ -22,16 +26,10 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
   const isMobile = useIsMobile();
   const userDropdownRef = useRef<HTMLDivElement>(null);
 
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
-
   // Close user dropdown when clicking outside
   useOnClickOutside(userDropdownRef as React.RefObject<HTMLElement>, () => {
     setShowUserDropdown(false);
   });
-
-  const toggleMobileMenu = () => {
-    setShowMobileMenu(!showMobileMenu);
-  };
 
   const handleSearchEmailSelect = (email: Email) => {
     if (onSelectEmail) {
@@ -46,16 +44,13 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
       <div className="flex items-center gap-3">
         {isMobile && (
           <button
-            onClick={toggleMobileMenu}
+            onClick={onToggleSidebar} // Use the callback instead of local state
             className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
           >
             <Menu className="h-5 w-5" />
           </button>
         )}
         <div className="flex items-center gap-2">
-          <span className="h-8 w-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
-            <Mail className="h-5 w-5 text-white" />
-          </span>
           <span
             className={`text-lg font-semibold ${themeColors.text.primary} tracking-tight`}
           >
@@ -64,11 +59,14 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
         </div>
       </div>
 
+      {/* Desktop Search Bar */}
       <div className="flex-1 mx-8 max-w-lg hidden md:block">
         <SearchBar onSelectEmail={handleSearchEmailSelect} />
       </div>
 
+      {/* Right side actions */}
       <div className="flex items-center gap-2">
+        {/* Mobile Search Button */}
         {isMobile && (
           <button
             onClick={() => setIsSearchActive(!isSearchActive)}
@@ -76,24 +74,17 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
             aria-label={isSearchActive ? 'Close search' : 'Open search'}
           >
             {isSearchActive ? (
-              <span className="h-5 w-5 flex items-center justify-center font-bold text-sm">
-                ×
-              </span>
+              <X className="h-5 w-5" />
             ) : (
-              <span className="h-5 w-5 flex items-center justify-center">
-                🔍
-              </span>
+              <Search className="h-5 w-5" />
             )}
           </button>
         )}
-        <button
-          className={`p-2 rounded-lg ${themeColors.hover.primary} ${themeColors.text.muted} ${themeColors.hover.text} transition-all duration-200 relative touch-target-sm`}
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-blue-500 rounded-full animate-pulse"></span>
-        </button>
+
+        {/* Theme Toggle */}
         <ThemeToggle />
+
+        {/* User Menu */}
         <div className="relative" ref={userDropdownRef}>
           <button
             onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -142,44 +133,6 @@ export function DashboardNavbar({ onSelectEmail }: DashboardNavbarProps) {
           )}
         </div>
       </div>
-
-      {/* Mobile menu */}
-      {showMobileMenu && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-          onClick={() => setShowMobileMenu(false)}
-        >
-          <div
-            className={`h-full w-64 ${themeColors.background.primary} p-4 transform transition-transform duration-200 border-r ${themeColors.border.primary}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
-                <span className="h-8 w-8 bg-gradient-to-br from-blue-600 to-blue-500 rounded-lg flex items-center justify-center shadow-lg">
-                  <Mail className="h-5 w-5 text-white" />
-                </span>
-                <span
-                  className={`text-lg font-semibold ${themeColors.text.primary} tracking-tight`}
-                >
-                  BetterMail
-                </span>
-              </div>
-            </div>
-
-            {/* Mobile sidebar content here */}
-            <div
-              className={`border-t ${themeColors.border.secondary} pt-4 mt-4`}
-            >
-              <button
-                onClick={logout}
-                className={`w-full text-left px-3 py-2.5 text-sm ${themeColors.text.muted} ${themeColors.hover.primary} ${themeColors.hover.text} rounded-lg transition-all duration-200 touch-target`}
-              >
-                Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Mobile Search Overlay */}
       {isSearchActive && isMobile && (

@@ -1,50 +1,57 @@
-import React from 'react';
-import { DashboardNavbar } from '../DashboardNavbar';
-import { DashboardSidebar } from '../DashboardSidebar';
-import { FloatingAIChat } from '@/components/ui/FloatingAIChat';
-import { themeColors } from '@/lib/theme-constants';
+import { useState } from 'react';
+import { DashboardNavbar } from '@/components/dashboard/DashboardNavbar';
+import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { Email } from '@/types/email.types';
-import { useSidebar } from '@/context/SidebarContext';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  onSelectEmail?: (email: Email) => void;
 }
 
-export function DashboardLayout({
-  children,
-  onSelectEmail,
-}: DashboardLayoutProps) {
-  const { isCollapsed } = useSidebar();
+export function DashboardLayout({ children }: DashboardLayoutProps) {
+  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Shared sidebar state
+  const isMobile = useIsMobile();
+
+  const handleSelectEmail = (email: Email) => {
+    setSelectedEmail(email);
+  };
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
 
   return (
-    <div className={`h-screen flex flex-col ${themeColors.background.primary}`}>
-      <div
-        className={`h-14 border-b ${themeColors.border.primary} flex-shrink-0`}
-      >
-        <DashboardNavbar onSelectEmail={onSelectEmail} />
-      </div>
+    <div className="relative max-w-screen flex h-screen bg-gray-100 dark:bg-gray-900">
+      {/* Sidebar */}
+      <DashboardSidebar 
+        isOpen={isMobile ? sidebarOpen : undefined} // Only control on mobile
+        setIsOpen={isMobile ? setSidebarOpen : undefined} // Only control on mobile
+      />
 
-      <div className="flex-1 flex overflow-hidden">
-        <div
-          className={`hidden md:block border-r ${themeColors.border.primary} ${
-            themeColors.background.primary
-          } flex-shrink-0 transition-all duration-300 ease-in-out ${
-            isCollapsed ? 'w-20' : 'w-64'
-          }`}
-        >
-          <DashboardSidebar />
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Navbar */}
+        <div className="h-16 flex-shrink-0">
+          <DashboardNavbar 
+            onSelectEmail={handleSelectEmail} 
+            onToggleSidebar={toggleSidebar} // Pass toggle function
+          />
         </div>
 
-        <main
-          className={`flex-1 ${themeColors.background.primary} overflow-hidden`}
-        >
+        {/* Main Content */}
+        <div className="flex-1 overflow-auto">
           {children}
-        </main>
+        </div>
       </div>
 
-      {/* Floating AI Chat */}
-      <FloatingAIChat />
+      {/* Mobile Sidebar Overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
     </div>
   );
 }

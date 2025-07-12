@@ -110,7 +110,7 @@ export function EmailDetail({ emailId, onBack }: EmailDetailProps) {
         </div>
       </div>
 
-      <div className="flex-grow overflow-y-auto">
+      <div className="flex-grow  overflow-y-auto">
         <EmailDetailHeader subject={email?.subject} />
         <EmailDetailMetadata
           from={email?.fromName[0]}

@@ -21,13 +21,13 @@ export function AccountSwitcher() {
     const openAddModal = () => setIsAddModalOpen(true);
     const closeAddModal = () => setIsAddModalOpen(false);
 
-    if (isLoading) {
-        return (
-            <div className="px-3 py-2">
-                <LoadingIndicator />
-            </div>
-        );
-    }
+    // if (isLoading) {
+    //     return (
+    //         <div className="px-3 py-2">
+    //             <LoadingIndicator />
+    //         </div>
+    //     );
+    // }
 
     return (
         <>

@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-    baseURL: 'https://betterbackend.vercel.app', 
+    baseURL: process.env.NODE_ENV === 'development'
+        ? 'http://localhost:3000'
+        : 'https://betterbackend.vercel.app',
     headers: {
         'Content-Type': 'application/json',
     },

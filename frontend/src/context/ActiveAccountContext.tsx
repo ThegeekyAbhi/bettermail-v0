@@ -3,28 +3,32 @@ import type { ReactNode } from 'react';
 import type { IMAPAccount } from '@/types/email.types';
 
 interface ActiveAccountContextType {
-    activeAccount: IMAPAccount | null;
-    setActiveAccount: (account: IMAPAccount | null) => void;
+  activeAccount: IMAPAccount | null;
+  setActiveAccount: (account: IMAPAccount | null) => void;
 }
 
-const ActiveAccountContext = createContext<ActiveAccountContextType | undefined>(undefined);
+const ActiveAccountContext = createContext<
+  ActiveAccountContextType | undefined
+>(undefined);
 
 export function ActiveAccountProvider({ children }: { children: ReactNode }) {
-    const [activeAccount, setActiveAccount] = useState<IMAPAccount | null>(null);
+  const [activeAccount, setActiveAccount] = useState<IMAPAccount | null>(null);
 
-    return (
-        <ActiveAccountContext.Provider value={{ activeAccount, setActiveAccount }}>
-            {children}
-        </ActiveAccountContext.Provider>
-    );
+  return (
+    <ActiveAccountContext.Provider value={{ activeAccount, setActiveAccount }}>
+      {children}
+    </ActiveAccountContext.Provider>
+  );
 }
 
 export const useActiveAccount = () => {
-    const context = useContext(ActiveAccountContext);
+  const context = useContext(ActiveAccountContext);
 
-    if (context === undefined) {
-        throw new Error('useActiveAccount must be used within a ActiveAccountProvider');
-    }
+  if (context === undefined) {
+    throw new Error(
+      'useActiveAccount must be used within a ActiveAccountProvider'
+    );
+  }
 
-    return context;
+  return context;
 };

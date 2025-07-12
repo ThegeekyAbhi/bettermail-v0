@@ -14,10 +14,14 @@ export async function apiClient(url: string, options: optionsInterface = {}) {
         const token = localStorage.getItem('token');
         if (token) headers['Authorization'] = `Bearer ${token}`;
     }
-    const res = await fetch(`https://betterbackend.vercel.app${url}`, {
+    const baseUrl =
+        process.env.NODE_ENV === 'development'
+            ? 'http://localhost:3000'
+            : 'https://betterbackend.vercel.app';
+
+    const res = await fetch(`${baseUrl}${url}`, {
         ...rest,
         headers,
-
     });
     let data;
     try {

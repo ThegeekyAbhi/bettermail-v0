@@ -38,7 +38,7 @@ export function SearchBar({
 
       return () => clearTimeout(timeoutId);
     }
-  }, [query, handleSearch]);
+  }, [query]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
