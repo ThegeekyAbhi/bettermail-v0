@@ -2,20 +2,19 @@ import { useState } from 'react';
 import { DashboardNavbar } from '@/components/dashboard/DashboardNavbar';
 import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
-import type { Email } from '@/types/email.types';
+import { FloatingAIChat } from '@/components/ui/FloatingAIChat';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
+  onSelectEmail?: (emailId: string) => void;
 }
 
-export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
+export function DashboardLayout({
+  children,
+  onSelectEmail,
+}: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false); // Shared sidebar state
   const isMobile = useIsMobile();
-
-  const handleSelectEmail = (email: Email) => {
-    setSelectedEmail(email);
-  };
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -24,7 +23,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="relative max-w-screen flex h-screen bg-gray-100 dark:bg-gray-900">
       {/* Sidebar */}
-      <DashboardSidebar 
+      <DashboardSidebar
         isOpen={isMobile ? sidebarOpen : undefined} // Only control on mobile
         setIsOpen={isMobile ? setSidebarOpen : undefined} // Only control on mobile
       />
@@ -33,16 +32,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Navbar */}
         <div className="h-16 flex-shrink-0">
-          <DashboardNavbar 
-            onSelectEmail={handleSelectEmail} 
+          <DashboardNavbar
+            onSelectEmail={onSelectEmail}
             onToggleSidebar={toggleSidebar} // Pass toggle function
           />
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 overflow-auto">
-          {children}
-        </div>
+        <div className="flex-1 overflow-auto">{children}</div>
       </div>
 
       {/* Mobile Sidebar Overlay */}
@@ -52,6 +49,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+      <FloatingAIChat />
     </div>
   );
 }

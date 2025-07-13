@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
+import { SlackIntegrationDialog } from '../slack/slackIntegration';
 import {
   Inbox,
   Archive,
@@ -11,6 +12,9 @@ import {
   Settings,
   Mail,
   FileText,
+  Slack,
+  Plus,
+  Users,
 } from 'lucide-react';
 import { themeColors, buttonVariants } from '@/lib/theme-constants';
 import { AccountSwitcher } from './email/AccountSwitcher';
@@ -74,26 +78,17 @@ const sidebarLinks = [
   },
 ];
 
-const labelLinks = [
-  {
-    label: 'Work',
-    href: '/app/labels/work',
-    icon: <span className="h-2 w-2 rounded-full bg-blue-500"></span>,
-  },
-  {
-    label: 'Personal',
-    href: '/app/labels/personal',
-    icon: <span className="h-2 w-2 rounded-full bg-green-500"></span>,
-  },
-  {
-    label: 'Finance',
-    href: '/app/labels/finance',
-    icon: <span className="h-2 w-2 rounded-full bg-yellow-500"></span>,
-  },
-];
+const labelLinks: any[] = [];
+
+interface SlackAccount {
+  slack_team_id: string;
+  slack_team_name: string;
+  slack_bot_user_id: string;
+  slack_user_id: string;
+  created_at: string;
+}
 
 interface DashboardSidebarProps {
-  // Allow external control of sidebar state
   isOpen?: boolean;
   setIsOpen?: (open: boolean) => void;
 }
@@ -104,27 +99,65 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [internalIsOpen, setInternalIsOpen] = useState(true);
+  const [isSlackIntegrationOpen, setIsSlackIntegrationOpen] = useState(false);
+  const [slackAccounts, setSlackAccounts] = useState<SlackAccount[]>([]);
+  const [, setIsLoadingSlack] = useState(false);
 
   // Use external state if provided, otherwise use internal state
   const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen;
-  const setIsOpen =
-    externalSetIsOpen !== undefined ? externalSetIsOpen : setInternalIsOpen;
+  const setIsOpen: React.Dispatch<React.SetStateAction<boolean>> =
+    externalSetIsOpen !== undefined
+      ? (value) =>
+          externalSetIsOpen(typeof value === 'function' ? value(isOpen) : value)
+      : setInternalIsOpen;
+
+  // Fetch Slack accounts
+  const fetchSlackAccounts = async () => {
+    setIsLoadingSlack(true);
+    try {
+      const response = await fetch('http://localhost:3000/api/slack/accounts', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setSlackAccounts(data.accounts || []);
+      }
+    } catch (error) {
+      console.error('Error fetching Slack accounts:', error);
+    } finally {
+      setIsLoadingSlack(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSlackAccounts();
+  }, []);
+
+  // Handle Slack integration success (call this after successful integration)
+  const handleSlackIntegrationSuccess = () => {
+    fetchSlackAccounts();
+    setIsSlackIntegrationOpen(false);
+  };
 
   return (
     <Sidebar open={isOpen} setOpen={setIsOpen} autoCollapse={false}>
       <SidebarBody
         className={cn(
-          'flex flex-col h-full min-w-[100px] min-h-[95vh] py-4 px-1',
+          'flex flex-col mt-20 max-w-[50vw] h-full min-w-[100px] min-h-[95vh] px-1',
           isOpen
-            ? 'justify-start items-start '
-            : 'hidden md:flex justify-center bg-red-500 mx-auto items-center ',
+            ? 'justify-start items-start'
+            : 'hidden md:flex justify-center bg-red-500 mx-auto items-center',
           themeColors.background.primary
         )}
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
       >
         {
-          <div className="px-4 mb-6 w-full">
+          <div className="px-5 mb-6 w-full overflow-x-hidden scrollbar-none">
             <AccountSwitcher />
           </div>
         }
@@ -143,7 +176,7 @@ export function DashboardSidebar({
               <TooltipTrigger asChild>
                 <button
                   onClick={() => setIsComposeOpen(true)}
-                  className={`flex items-center justify-center  rounded-lg ${buttonVariants.primary} text-sm font-medium w-full p-3`}
+                  className={`flex items-center justify-center rounded-lg ${buttonVariants.primary} text-sm font-medium w-full p-3`}
                 >
                   <Mail className="h-4 w-4" />
                 </button>
@@ -156,7 +189,7 @@ export function DashboardSidebar({
         </div>
 
         <div className="flex-1 px-4 w-full overflow-y-auto scrollbar-thin">
-          <div className="space-y-1 mb-8">
+          <div className="space-y-1 mb-6">
             {sidebarLinks.map((link) => (
               <Link
                 key={link.href}
@@ -183,7 +216,77 @@ export function DashboardSidebar({
             ))}
           </div>
 
-          {
+          {/* Integrations Section */}
+          <div className="mb-6">
+            <h3
+              className={`px-3 mb-3 text-xs font-medium ${themeColors.text.subtle} uppercase tracking-wider`}
+            >
+              Integrations
+            </h3>
+            <div className="space-y-2">
+              {/* Slack Integration */}
+              <div className="relative">
+                {isOpen ? (
+                  <div className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-neutral-700 transition-all duration-200">
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                        <Slack className="h-4 w-4 text-[#4A154B] dark:text-[#E01E5A]" />
+                        {slackAccounts.length > 0 && (
+                          <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full border border-white dark:border-neutral-800" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                          Slack
+                        </p>
+                        {slackAccounts.length > 0 && (
+                          <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                            {slackAccounts.length > 1
+                              ? `${slackAccounts.length} workspaces`
+                              : slackAccounts[0].slack_team_name}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setIsSlackIntegrationOpen(true)}
+                      className="flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 transition-all duration-200 group"
+                    >
+                      {slackAccounts.length > 0 ? (
+                        <Users className="w-3 h-3 text-neutral-600 dark:text-neutral-400" />
+                      ) : (
+                        <Plus className="w-3 h-3 text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-neutral-300" />
+                      )}
+                    </button>
+                  </div>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setIsSlackIntegrationOpen(true)}
+                        className="flex items-center justify-center w-full p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-neutral-700 transition-all duration-200 group relative"
+                      >
+                        <Slack className="h-4 w-4 text-[#4A154B] dark:text-[#E01E5A]" />
+                        {slackAccounts.length > 0 && (
+                          <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full border border-white dark:border-neutral-800" />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                      <p>
+                        {slackAccounts.length > 0
+                          ? `Slack (${slackAccounts.length} connected)`
+                          : 'Connect Slack'}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Labels Section */}
+          {labelLinks.length > 0 && (
             <div>
               <h3
                 className={`px-3 mb-3 text-xs font-medium ${themeColors.text.subtle} uppercase tracking-wider`}
@@ -206,7 +309,7 @@ export function DashboardSidebar({
                 ))}
               </div>
             </div>
-          }
+          )}
         </div>
 
         <div
@@ -241,6 +344,13 @@ export function DashboardSidebar({
           </Link>
         </div>
       </SidebarBody>
+
+      <SlackIntegrationDialog
+        isOpen={isSlackIntegrationOpen}
+        onClose={() => setIsSlackIntegrationOpen(false)}
+        onSuccess={handleSlackIntegrationSuccess}
+        existingAccounts={slackAccounts}
+      />
 
       <ComposeEmailDialog
         isOpen={isComposeOpen}

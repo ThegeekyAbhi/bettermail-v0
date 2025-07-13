@@ -6,7 +6,7 @@ import { themeColors } from '@/lib/theme-constants';
 import type { Email } from '../../types/email.types';
 
 interface SearchBarProps {
-  onSelectEmail?: (email: Email) => void;
+  onSelectEmail?: (emailId: string) => void;
   className?: string;
   placeholder?: string;
 }
@@ -47,7 +47,7 @@ export function SearchBar({
   };
 
   const handleSelectEmail = (email: Email) => {
-    onSelectEmail?.(email);
+    onSelectEmail?.(email.id);
     setQuery('');
     setIsOpen(false);
     inputRef.current?.blur();

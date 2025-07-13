@@ -121,10 +121,10 @@ export const MobileSidebar = ({
 }: React.ComponentProps<'div'>) => {
   const { open, setOpen } = useSidebar();
   return (
-    <div className="md:hidden">
+    <div className="md:hidden max-w-[50vw]">
       <div
         className={cn(
-          'h-10 flex flex-row items-center justify-between bg-neutral-100 dark:bg-neutral-800 w-full'
+          'h-10 flex flex-row max-w-[50vw] items-center justify-between bg-neutral-100 dark:bg-neutral-800 w-full'
         )}
         {...props}
       >

@@ -1,17 +1,16 @@
 import { useState, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { Mail, Menu, User, Settings, LogOut, Search, X } from 'lucide-react';
+import { Menu, User, Settings, LogOut, Search, X } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import useAuth from '@/hooks/useAuth';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useOnClickOutside } from '@/hooks/use-click-outside';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { themeColors } from '@/lib/theme-constants';
-import type { Email } from '@/types/email.types';
 
 interface DashboardNavbarProps {
-  onSelectEmail?: (email: Email) => void;
+  onSelectEmail?: (emailId: string) => void;
   onToggleSidebar?: () => void; // Add callback for sidebar toggle
 }
 
@@ -31,9 +30,9 @@ export function DashboardNavbar({
     setShowUserDropdown(false);
   });
 
-  const handleSearchEmailSelect = (email: Email) => {
+  const handleSearchEmailSelect = (emailId: string) => {
     if (onSelectEmail) {
-      onSelectEmail(email);
+      onSelectEmail(emailId);
     }
   };
 
@@ -145,8 +144,8 @@ export function DashboardNavbar({
             onClick={(e) => e.stopPropagation()}
           >
             <SearchBar
-              onSelectEmail={(email) => {
-                handleSearchEmailSelect(email);
+              onSelectEmail={(emailId: string) => {
+                handleSearchEmailSelect(emailId);
                 setIsSearchActive(false);
               }}
             />

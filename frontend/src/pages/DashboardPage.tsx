@@ -10,7 +10,6 @@ import {
 } from '@/components/dashboard/email/ErrorStates';
 import { useActiveAccount } from '@/context/ActiveAccountContext';
 import { useSyncEmails } from '@/hooks/use-emails';
-import type { Email } from '@/types/email.types';
 import {
   PanelGroup as ResizablePanelGroup,
   Panel as ResizablePanel,
@@ -21,8 +20,8 @@ import { GripVertical } from 'lucide-react';
 export default function DashboardPage() {
   const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [folder, setFolder] = useState<string>('recieved');
-  const [label, setLabel] = useState<string | undefined>(undefined);
+  const [folder] = useState<string>('recieved');
+  const [label] = useState<string | undefined>(undefined);
 
   const { data: accounts = [], isLoading: isLoadingAccounts } =
     useImapAccounts();
@@ -40,29 +39,11 @@ export default function DashboardPage() {
     setSelectedEmail(id);
   };
 
-  const handleSelectEmailFromSearch = (email: Email) => {
-    setSelectedEmail(email.id);
-
-    // Navigate to the correct folder context based on the email's folder
-    if (typeof email.folder === 'string' && email.folder !== folder) {
-      setFolder(email.folder);
-    }
-
-    // Clear any active label if email is from a different context
-    if (
-      typeof email.folder === 'string' &&
-      email.folder !== 'labels' &&
-      label
-    ) {
-      setLabel(undefined);
-    }
-  };
-
   const handleOpenAddModal = () => setIsAddModalOpen(true);
   const handleCloseAddModal = () => setIsAddModalOpen(false);
 
   return (
-    <DashboardLayout onSelectEmail={handleSelectEmailFromSearch}>
+    <DashboardLayout onSelectEmail={handleSelectEmail}>
       <div className="h-full w-full">
         {isLoadingAccounts ? (
           <div className="flex items-center justify-center h-full">
