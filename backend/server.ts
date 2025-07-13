@@ -6,6 +6,7 @@ import userRouter from './src/routes/users.routes';
 import imapRouter from './src/routes/imap.routes';
 import emailRouter from './src/routes/email.routes';
 import aiRouter from './src/routes/ai.routes';
+import apiRouter from './src/routes/slack.routes';
 import { serviceManager } from './src/services/serviceManager';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -37,7 +38,7 @@ app.use('/user', userRouter);
 app.use('/imap', imapRouter);
 app.use('/email', emailRouter);
 app.use('/ai', aiRouter);
-app.use('/ai', aiRouter);
+app.use('/api', apiRouter);
 
 app.get('/', (req: Request, res: Response) => {
     try {
@@ -51,6 +52,12 @@ app.get('/', (req: Request, res: Response) => {
 // Initialize all services before starting the server
 const main = (async () => {
     await serviceManager.initialize();
+});
+
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+    main();
 });
 
 module.exports = app;

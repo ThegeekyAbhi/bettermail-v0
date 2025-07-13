@@ -1,5 +1,5 @@
 import { dbInstance } from '../db/dbConnection';
-import { usersTable, imapAccounts, userWebhooks } from '../db/schema';
+import { usersTable, imapAccounts, slackAccounts } from '../db/schema';
 import { and, eq } from 'drizzle-orm';
 import type { NewUser, User, NewImapAccount, ImapAccount } from '../types';
 import { encryptionService } from './encryptionService';
@@ -119,26 +119,45 @@ class DatabaseService {
     }
 
     // ===================
-    // WEBHOOK OPERATIONS
+    // SLCAK OPERATIONS
     // ===================
 
-    async addUserWebhook(userId: number, webhookUrl: string): Promise<void> {
-        await this.db.insert(userWebhooks).values({ user_id: userId, webhook_url: webhookUrl });
+    // Insert a new Slack account for a user
+    async createSlackAccount(newAccount: {
+        user_id: number;
+        slack_team_id: string;
+        slack_team_name: string;
+        slack_bot_user_id: string;
+        slack_user_id: string;
+        slack_access_token: string;
+    }): Promise<any> {
+        const [account] = await this.db.insert(slackAccounts).values(newAccount).returning();
+        if (!account) {
+            throw new Error("Failed to create Slack account.");
+        }
+        return account;
     }
 
-    async deleteUserWebhook(userId: number, webhookUrl: string): Promise<void> {
-        await this.db.delete(userWebhooks)
-            .where(
-                and(
-                    eq(userWebhooks.user_id, userId),
-                    eq(userWebhooks.webhook_url, webhookUrl)
-                )
-            );
+    // Update Slack account details for a user
+    async updateSlackAccount(id: number, updates: Partial<{
+        slack_team_id: string;
+        slack_team_name: string;
+        slack_bot_user_id: string;
+        slack_access_token: string;
+    }>): Promise<any> {
+        const [account] = await this.db.update(slackAccounts).set(updates).where(eq(slackAccounts.id, id)).returning();
+        return account;
     }
 
-    async getUserWebhooks(userId: number): Promise<string[]> {
-        const webhooks = await this.db.select().from(userWebhooks).where(eq(userWebhooks.user_id, userId));
-        return webhooks.map(w => w.webhook_url);
+    // Delete a Slack account for a user
+    async deleteSlackAccount(id: number): Promise<void> {
+        await this.db.delete(slackAccounts).where(eq(slackAccounts.id, id));
+    }
+
+    // Get Slack account for a user by userId
+    async getSlackAccountByUserId(userId: number): Promise<any | undefined> {
+        const [account] = await this.db.select().from(slackAccounts).where(eq(slackAccounts.user_id, userId));
+        return account;
     }
 }
 

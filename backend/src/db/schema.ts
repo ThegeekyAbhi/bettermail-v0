@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, varchar, index, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, varchar, index, text , timestamp} from "drizzle-orm/pg-core";
 
 
 
@@ -22,11 +22,19 @@ export const imapAccounts = pgTable("imapAccounts", {
 }, (table) => ({
     userIdIdx: index("user_id_idx").on(table.user_id),
 }));
-
-export const userWebhooks = pgTable("userWebhooks", {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+export const slackAccounts = pgTable("slackAccounts", {
     user_id: integer().notNull().references(() => usersTable.id),
-    webhook_url: text().notNull(),
+    slack_team_id: varchar({ length: 255 }).notNull(),
+    slack_team_name: varchar({ length: 255 }).notNull(),
+    slack_bot_user_id: varchar({ length: 255 }).notNull(),
+    slack_user_id: varchar({ length: 255 }).notNull(), // <-- new column for authed_user.id
+    slack_access_token: text().notNull(),
+    created_at: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
-    userIdIdx: index("webhook_user_id_idx").on(table.user_id),
+    pk: {
+        columns: [table.user_id, table.slack_team_id],
+        primaryKey: true,
+    },
+    userIdIdx: index("slack_user_id_idx").on(table.user_id),
+    teamIdIdx: index("slack_team_id_idx").on(table.slack_team_id),
 }));

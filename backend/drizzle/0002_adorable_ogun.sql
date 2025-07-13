@@ -1,0 +1,1 @@
+ALTER TABLE "slackAccounts" ADD COLUMN "slack_user_id" varchar(255) NOT NULL;

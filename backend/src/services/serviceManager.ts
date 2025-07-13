@@ -2,7 +2,7 @@ import { elasticsearchService } from './elasticsearchService';
 import { pineconeService } from './pineconeServices';
 import { geminiService } from './geminiService';
 import { databaseService } from './databaseService';
-import { webhookService } from './webhookService';
+import { webhookService } from './slackService';
 import { imapService } from './imapService';
 
 class ServiceManager {
