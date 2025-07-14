@@ -24,7 +24,7 @@ const limiter = rateLimit({
 
 
 
-app.use(cors({ origin: "*" }));
+app.use(cors({ origin: "https://bettermail.tech", credentials: true }));
 app.use(urlencoded({ extended: false }));
 app.use(express.json());
 app.use(helmet());
@@ -59,6 +59,8 @@ app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
     main();
 });
+
+main();
 
 module.exports = app;
 

@@ -69,13 +69,7 @@ router.get('/slack/oauth/callback', async (req: Request, res: Response): Promise
     });
 
     // Respond with success JSON
-    res.json({
-      success: true,
-      message: 'Slack OAuth successful and details stored.',
-      team: teamName,
-      teamId,
-      botUserId
-    });
+    res.redirect('http://localhost:3000/app'); // Redirect to a success page in your frontend
 
   } catch (err) {
     console.error('❌ OAuth Callback Error:', err);
@@ -101,6 +95,23 @@ router.get('/slack/oauth-url', authMiddleware, (req, res) => {
 
   res.json({ url: slackUrl });
   return;
+});
+
+router.get('/slack/accounts' , authMiddleware, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+
+  try {
+    const slackAccount = await databaseService.getSlackAccountByUserId(userId);
+    res.json({
+      success: true,
+      message: 'Slack accounts fetched successfully.',
+      SlackName: slackAccount.slack_team_name,
+      slack_team_id: slackAccount.slack_team_id,
+    });
+  } catch (error) {
+    console.error('❌ Error fetching Slack accounts:', error);
+    res.status(500).send('Error fetching Slack accounts');
+  }
 });
 
 export default router;

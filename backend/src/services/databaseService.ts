@@ -145,13 +145,13 @@ class DatabaseService {
         slack_bot_user_id: string;
         slack_access_token: string;
     }>): Promise<any> {
-        const [account] = await this.db.update(slackAccounts).set(updates).where(eq(slackAccounts.id, id)).returning();
+        const [account] = await this.db.update(slackAccounts).set(updates).where(eq(slackAccounts.user_id, id)).returning();
         return account;
     }
 
     // Delete a Slack account for a user
     async deleteSlackAccount(id: number): Promise<void> {
-        await this.db.delete(slackAccounts).where(eq(slackAccounts.id, id));
+        await this.db.delete(slackAccounts).where(eq(slackAccounts.user_id, id));
     }
 
     // Get Slack account for a user by userId
@@ -159,6 +159,7 @@ class DatabaseService {
         const [account] = await this.db.select().from(slackAccounts).where(eq(slackAccounts.user_id, userId));
         return account;
     }
+
 }
 
 export const databaseService = new DatabaseService();

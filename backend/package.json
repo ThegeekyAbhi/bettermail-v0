@@ -4,8 +4,8 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "start": "nodemon server.ts",
-        "build": "rimraf dist && tsc",
+        "start": "tsx server.ts",
+        "build": "tsc && tsc-esm-fix dist",
         "ts.check": "tsc --project tsconfig.json",
         "add-build": "git add dist",
         "dev": "tsx server.ts",
@@ -14,7 +14,7 @@
         "db:migrate": "drizzle-kit migrate",
         "db:studio": "drizzle-kit studio"
     },
-    "devDependencies": {
+    "devDependenciem": {
         "@types/bcrypt": "^5.0.2",
         "@types/bun": "latest",
         "@types/cors": "^2.8.19",
@@ -26,37 +26,50 @@
         "tsx": "^4.20.3"
     },
     "peerDependencies": {
-        "typescript": "^5"
+        "typescript": "^5.8.3"
     },
     "dependencies": {
         "@elastic/elasticsearch": "^9.0.2",
         "@google/generative-ai": "^0.24.1",
         "@pinecone-database/pinecone": "^6.1.1",
         "@slack/web-api": "^7.9.3",
+        "@types/bcrypt": "^5.0.2",
         "@types/express": "^5.0.3",
+        "@types/imapflow": "^1.0.23",
         "@types/jsonwebtoken": "^9.0.10",
+        "@types/pg": "^8.15.4",
         "axios": "^1.10.0",
         "bcrypt": "^6.0.0",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
         "dotenv": "^16.5.0",
+        "drizzle-kit": "^0.31.4",
         "drizzle-orm": "^0.44.2",
         "express": "^5.1.0",
         "express-rate-limit": "^7.5.1",
+        "gel": "^2.1.1",
         "helmet": "^8.1.0",
         "imapflow": "^1.0.188",
         "json-web-token": "^3.2.0",
         "jsonwebtoken": "^9.0.2",
         "nodemailer": "^7.0.5",
         "nodemon": "^3.1.10",
-        "pg": "^8.16.2",
+        "pg": "^8.16.3",
         "pre-commit": "^1.2.2",
         "rimraf": "^6.0.1",
+        "tsx": "^4.20.3",
         "zod": "^3.25.67"
     },
     "pre-commit": [
         "ts.check",
         "build",
         "add-build"
-    ]
+    ],
+    "devDependencies": {
+        "@types/cors": "^2.8.19",
+        "@types/node": "^24.0.13",
+        "@types/nodemailer": "^6.4.17",
+        "tsc-esm-fix": "^3.1.2",
+        "typescript": "^5.8.3"
+    }
 }
