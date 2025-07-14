@@ -42,7 +42,7 @@ export function SlackIntegrationDialog({
       try {
         const baseUrl =
           process.env.NODE_ENV !== 'development'
-            ? 'https://betbetterbackend.vercel.app'
+            ? 'https://betterbackend.vercel.app'
             : 'http://localhost:3000';
         const res = await fetch(`${baseUrl}/api/slack/accounts`, {
           method: 'GET',
