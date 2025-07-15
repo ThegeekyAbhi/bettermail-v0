@@ -56,7 +56,7 @@ export function SignupForm() {
   };
 
   return (
-    <div className="shadow-input rounded-2xl mx-auto w-full  bg-white p-4 md:p-8 dark:bg-black">
+    <div className="shadow-input rounded-4xl mx-auto w-full   bg-white p-4 md:p-8 dark:bg-black">
       <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
         Welcome to BetterMail
       </h2>
@@ -122,6 +122,40 @@ export function SignupForm() {
         </button>
 
         <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            className="w-full flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
+            onClick={() =>
+              (window.location.href = `${
+                import.meta.env.VITE_API_URL || 'http://localhost:3000'
+              }/auth/google/signup`)
+            }
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              alt="Google"
+              className="h-5 w-5"
+            />
+            Sign up with Google
+          </button>
+          {/* <button
+            type="button"
+            className="w-full flex items-center justify-center gap-2 rounded-md border border-blue-400 bg-white py-2 text-blue-700 dark:bg-zinc-900 dark:text-blue-300"
+            onClick={() =>
+              (window.location.href = `${
+                import.meta.env.VITE_API_URL || 'http://localhost:3000'
+              }/auth/outlook`)
+            }
+          >
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Microsoft_Office_Outlook_%282018%E2%80%93present%29.svg"
+              alt="Outlook"
+              className="h-5 w-5"
+            />
+            Sign up with Outlook
+          </button> */}
+        </div>
       </form>
     </div>
   );

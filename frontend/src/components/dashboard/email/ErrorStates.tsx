@@ -8,6 +8,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+// import { ErrorBoundary } from 'react-error-boundary';
 
 interface ErrorFallbackProps {
   error: Error | null;

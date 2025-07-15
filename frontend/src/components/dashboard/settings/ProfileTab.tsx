@@ -7,11 +7,13 @@ export function ProfileTab() {
   const { user, setUser } = useAuthStore();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  console.log('User data in ProfileTab:', user);
 
   const [profileData, setProfileData] = useState({
     name: user?.name || '',
     email: user?.email || '',
     bio: '',
+    avatar: user?.avatar || '',
   });
 
   const handleSaveProfile = async () => {
@@ -47,6 +49,16 @@ export function ProfileTab() {
         </h2>
 
         <div className="space-y-5">
+          <div className="flex items-center gap-4">
+            <img
+              src={profileData.avatar || '/default-avatar.png'}
+              alt={profileData.name || 'User'}
+              className="h-16 w-16 rounded-full object-cover border border-gray-300 dark:border-zinc-700"
+            />
+            <div>
+              <span className="text-sm text-gray-500">Profile Photo</span>
+            </div>
+          </div>
           <div>
             <label className="block text-sm font-medium dark:text-zinc-300 text-slate-700 mb-2">
               Full Name

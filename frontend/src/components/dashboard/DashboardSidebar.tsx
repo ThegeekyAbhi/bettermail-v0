@@ -147,7 +147,7 @@ export function DashboardSidebar({
     <Sidebar open={isOpen} setOpen={setIsOpen} autoCollapse={false}>
       <SidebarBody
         className={cn(
-          'flex flex-col mt-20 max-w-[50vw] h-full min-w-[100px] min-h-[95vh] px-1',
+          'flex flex-col py-20 max-w-[50vw] h-full min-w-[100px] min-h-[95vh] px-1',
           isOpen
             ? 'justify-start items-start'
             : 'hidden md:flex justify-center bg-red-500 mx-auto items-center',

@@ -1,3 +1,14 @@
+// Get the current user's profile (returns user object or throws)
+export async function getUserProfile() {
+    const token = localStorage.getItem('token');
+    return apiClient('/user/profile', { 
+        method: 'GET', 
+        auth: false, 
+        headers: { 
+            Authorization: `Bearer ${token}` 
+        } 
+    });
+}
 interface optionsInterface {
     auth?: boolean;
     method?: string;

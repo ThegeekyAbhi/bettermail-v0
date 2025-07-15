@@ -2,8 +2,34 @@ import { SignupForm } from '@/components/auth/SignupForm';
 import { SparklesCore } from '@/components/magicui/sparkles';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useEffect } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useIsAuthenticated, useAuthHydrated } from '@/store/authStore';
 
 export default function SignupModal() {
+  const navigate = useNavigate();
+  const isAuthenticated = useIsAuthenticated();
+  const hydrated = useAuthHydrated();
+
+  useEffect(() => {
+    console.log('Hey user is ', isAuthenticated, ' and hydrated is ', hydrated);
+    if (hydrated && isAuthenticated) {
+      navigate({ to: '/app' });
+    }
+  }, [hydrated, isAuthenticated, navigate]);
+
+  if (!hydrated) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-lg font-semibold text-neutral-700 dark:text-neutral-200">
+          Loading...
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) return null;
+
   return (
     <Dialog>
       <DialogTrigger asChild>

@@ -90,7 +90,15 @@ export function DashboardNavbar({
             className={`h-8 w-8 rounded-full bg-gradient-to-br ${themeColors.background.elevated} ${themeColors.text.secondary} hover:bg-gradient-to-br ${themeColors.hover.primary} flex items-center justify-center transition-all duration-200 border ${themeColors.border.secondary} touch-target-sm`}
             aria-label="User menu"
           >
-            <User className="h-4 w-4" />
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name || 'User'}
+                className="h-8 w-8 rounded-full object-cover"
+              />
+            ) : (
+              <User className="h-4 w-4" />
+            )}
           </button>
 
           {/* User Dropdown */}
@@ -122,6 +130,7 @@ export function DashboardNavbar({
                 onClick={() => {
                   logout();
                   setShowUserDropdown(false);
+                  window.location.href = '/';
                 }}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm ${themeColors.text.secondary} ${themeColors.hover.primary} ${themeColors.hover.text} transition-all duration-200 touch-target-sm`}
               >

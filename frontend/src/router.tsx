@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import DashboardPage from './pages/DashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
+import CallbackPage from './pages/auth/CallbackPage';
 
 // Root layout wrapper
 const Root = createRootRoute({
@@ -27,10 +28,17 @@ const loginRoute = createRoute({
   path: '/login',
   component: LoginPage,
 });
+
 const signupRoute = createRoute({
   getParentRoute: () => Root,
   path: '/signup',
   component: SignupPage,
+});
+
+const googleCallbackRoute = createRoute({
+  getParentRoute: () => Root,
+  path: '/auth/callback',
+  component: CallbackPage,
 });
 
 // App (protected) layout route
@@ -60,7 +68,13 @@ const settingsRoute = createRoute({
 });
 
 // Build route tree
-Root.addChildren([landingRoute, loginRoute, signupRoute, appLayoutRoute]);
+Root.addChildren([
+  landingRoute,
+  loginRoute,
+  signupRoute,
+  googleCallbackRoute,
+  appLayoutRoute,
+]);
 appLayoutRoute.addChildren([homeRoute, settingsRoute]);
 
 // Custom NotFound component

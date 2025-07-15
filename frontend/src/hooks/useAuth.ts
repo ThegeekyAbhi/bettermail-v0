@@ -8,6 +8,9 @@ interface LoginResponse {
         id: string;
         name: string;
         email: string;
+        avatar?: string;
+        provider?: string;
+        [key: string]: any;
     };
     token: string;
 }

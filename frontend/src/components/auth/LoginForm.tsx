@@ -52,7 +52,7 @@ export function LoginForm() {
   };
 
   return (
-    <div className="shadow-input mx-auto w-full max-w-md rounded-none bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
+    <div className="shadow-input rounded-2xl h-full  mx-auto w-full max-w-md  bg-white p-4 md:rounded-2xl md:p-8 dark:bg-black">
       <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
         Welcome Back
       </h2>
@@ -129,6 +129,22 @@ export function LoginForm() {
             </span>
           )}
           <BottomGradient />
+        </button>
+        <button
+          type="button"
+          className="mt-2 w-full flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
+          onClick={() =>
+            (window.location.href = `${
+              import.meta.env.VITE_API_URL || 'http://localhost:3000'
+            }/auth/google`)
+          }
+        >
+          <img
+            src="https://www.svgrepo.com/show/475656/google-color.svg"
+            alt="Google"
+            className="h-5 w-5"
+          />
+          Sign in with Google
         </button>
       </form>
 
