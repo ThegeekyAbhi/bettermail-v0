@@ -115,17 +115,17 @@ export function SignupForm() {
         <button
           type="submit"
           disabled={loading}
-          className="group/btn text-sm relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className="group/btn cursor-pointer text-sm relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
         >
           {loading ? 'Creating Account...' : 'Create Account →'}
           <BottomGradient />
         </button>
 
         <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-row gap-3">
           <button
             type="button"
-            className="w-full flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
+            className="w-1/2 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
             onClick={() =>
               (window.location.href = `${
                 import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -137,11 +137,11 @@ export function SignupForm() {
               alt="Google"
               className="h-5 w-5"
             />
-            Sign up with Google
+            Google
           </button>
-          {/* <button
+          <button
             type="button"
-            className="w-full flex items-center justify-center gap-2 rounded-md border border-blue-400 bg-white py-2 text-blue-700 dark:bg-zinc-900 dark:text-blue-300"
+            className="w-1/2 cursor-pointer flex items-center justify-center gap-2 rounded-md border border-blue-400 bg-white py-2 text-blue-700 dark:bg-zinc-900 dark:text-blue-300"
             onClick={() =>
               (window.location.href = `${
                 import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -149,12 +149,12 @@ export function SignupForm() {
             }
           >
             <img
-              src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Microsoft_Office_Outlook_%282018%E2%80%93present%29.svg"
+              src="https://upload.wikimedia.org/wikipedia/commons/d/df/Microsoft_Office_Outlook_%282018%E2%80%93present%29.svg"
               alt="Outlook"
               className="h-5 w-5"
             />
-            Sign up with Outlook
-          </button> */}
+            Outlook
+          </button>
         </div>
       </form>
     </div>

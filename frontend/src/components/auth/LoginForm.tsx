@@ -130,22 +130,42 @@ export function LoginForm() {
           )}
           <BottomGradient />
         </button>
-        <button
-          type="button"
-          className="mt-2 w-full flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
-          onClick={() =>
-            (window.location.href = `${
-              import.meta.env.VITE_API_URL || 'http://localhost:3000'
-            }/auth/google`)
-          }
-        >
-          <img
-            src="https://www.svgrepo.com/show/475656/google-color.svg"
-            alt="Google"
-            className="h-5 w-5"
-          />
-          Sign in with Google
-        </button>
+
+        <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+        <div className="flex flex-row gap-3 mt-2">
+          <button
+            type="button"
+            className="w-1/2 flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white py-2 text-black dark:bg-zinc-900 dark:text-white"
+            onClick={() =>
+              (window.location.href = `${
+                import.meta.env.VITE_API_URL || 'http://localhost:3000'
+              }/auth/google`)
+            }
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              alt="Google"
+              className="h-5 w-5"
+            />
+            Google
+          </button>
+          <button
+            type="button"
+            className="w-1/2 flex items-center justify-center gap-2 rounded-md border border-blue-400 bg-white py-2 text-blue-700 dark:bg-zinc-900 dark:text-blue-300"
+            onClick={() =>
+              (window.location.href = `${
+                import.meta.env.VITE_API_URL || 'http://localhost:3000'
+              }/auth/outlook`)
+            }
+          >
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/d/df/Microsoft_Office_Outlook_%282018%E2%80%93present%29.svg"
+              alt="Outlook"
+              className="h-5 w-5"
+            />
+            Outlook
+          </button>
+        </div>
       </form>
 
       <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">

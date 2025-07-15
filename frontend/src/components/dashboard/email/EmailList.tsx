@@ -103,7 +103,7 @@ export function EmailList({
   // Show loading state
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="">
         <LoadingIndicator />
       </div>
     );

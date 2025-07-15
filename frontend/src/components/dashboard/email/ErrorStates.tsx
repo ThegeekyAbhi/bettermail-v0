@@ -134,30 +134,30 @@ export function NoAccountsMessage({
   onAddAccount: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950">
+    <div className="flex flex-col items-center justify-center h-full p-8 bg-gradient-to-br dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 from-slate-50 via-white to-slate-100">
       <div className="text-center max-w-md">
-        <div className="relative mb-6">
-          <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center border border-blue-500/20">
-            <User className="h-10 w-10 text-blue-400" />
-          </div>
-          <div className="absolute inset-0 w-20 h-20 mx-auto rounded-full bg-blue-500/5 animate-pulse" />
+      <div className="relative mb-6">
+        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br dark:from-blue-500/20 dark:to-blue-600/10 from-blue-200/30 to-blue-300/20 flex items-center justify-center border dark:border-blue-500/20 border-blue-300/30">
+        <User className="h-10 w-10 dark:text-blue-400 text-blue-500" />
         </div>
+        <div className="absolute inset-0 w-20 h-20 mx-auto rounded-full dark:bg-blue-500/5 bg-blue-300/10 animate-pulse" />
+      </div>
 
-        <h3 className="text-lg font-semibold text-zinc-100 mb-3">
-          No email accounts found
-        </h3>
-        <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
-          Add an email account to start using BetterMail and manage all your
-          emails in one place.
-        </p>
+      <h3 className="text-lg font-semibold dark:text-zinc-100 text-slate-900 mb-3">
+        No email accounts found
+      </h3>
+      <p className="text-sm dark:text-zinc-400 text-slate-600 mb-6 leading-relaxed">
+        Add an email account to start using BetterMail and manage all your
+        emails in one place.
+      </p>
 
-        <button
-          onClick={onAddAccount}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
-        >
-          <Plus className="h-4 w-4" />
-          Add Account
-        </button>
+      <button
+        onClick={onAddAccount}
+        className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r dark:from-blue-600 dark:to-blue-500 from-blue-400 to-blue-300 hover:from-blue-500 hover:to-blue-400 dark:text-white text-blue-900 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+      >
+        <Plus className="h-4 w-4" />
+        Add Account
+      </button>
       </div>
     </div>
   );
