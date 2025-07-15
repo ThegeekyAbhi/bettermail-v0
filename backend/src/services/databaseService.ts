@@ -17,14 +17,15 @@ class DatabaseService {
     // ===================
 
     async createUser(newUser: NewUser): Promise<User> {
-        if (!newUser.password) {
-            throw new Error("Password is required to create a user.");
+        let userToInsert = { ...newUser };
+        // If password is provided, hash it (local signup)
+        if (newUser.password) {
+            const saltRounds = 10;
+            userToInsert.password = await bcrypt.hash(newUser.password, saltRounds);
+        } else {
+            // For OAuth, allow password to be empty or a placeholder
+            userToInsert.password = '';
         }
-
-        const saltRounds = 10;
-        const hashedPassword = await bcrypt.hash(newUser.password, saltRounds);
-        const userToInsert = { ...newUser, password: hashedPassword };
-
         const [user] = await this.db.insert(usersTable).values(userToInsert).returning() as User[];
         if (!user) {
             throw new Error("Failed to create user.");
@@ -53,11 +54,17 @@ class DatabaseService {
             return false; // User not found
         }
 
-        return await bcrypt.compare(plainTextPassword, user.password);
+        return await bcrypt.compare(plainTextPassword, user.password!);
     }
 
-    async updateUser(id: number, updates: Partial<Pick<NewUser, 'name' | 'email'>>): Promise<User | undefined> {
-        const [user] = await this.db.update(usersTable).set(updates).where(eq(usersTable.id, id)).returning() as User[];
+    async updateUser(id: number, updates: Partial<NewUser>): Promise<User | undefined> {
+        // If password is present, hash it
+        const updatesToApply = { ...updates };
+        if (updates.password) {
+            const saltRounds = 10;
+            updatesToApply.password = await bcrypt.hash(updates.password, saltRounds);
+        }
+        const [user] = await this.db.update(usersTable).set(updatesToApply).where(eq(usersTable.id, id)).returning() as User[];
         return user;
     }
 

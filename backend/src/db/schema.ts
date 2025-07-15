@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, varchar, index, text , timestamp} from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, varchar, index, text, timestamp } from "drizzle-orm/pg-core";
 
 
 
@@ -6,7 +6,12 @@ export const usersTable = pgTable("users", {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     name: varchar({ length: 255 }).notNull(),
     email: varchar({ length: 255 }).notNull().unique(),
-    password: text('password').notNull(),
+    password: text('password'), // Now optional
+    provider: varchar({ length: 50 }).default('local'),
+    avatar: text('avatar').default(''), // Optional avatar field
+    googleAccessToken: text('google_access_token').default(''),
+    googleRefreshToken: text('google_refresh_token').default(''), // Optional field for Google OAuth
+    created_at: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
     emailIdx: index("email_idx").on(table.email),
 }));

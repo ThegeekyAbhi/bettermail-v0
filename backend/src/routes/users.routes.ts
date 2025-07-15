@@ -34,9 +34,9 @@ router.post("/register", async (req: Request, res: Response) => {
         // Create JWT token
         const token = await authService.createToken(newUser);
 
-        // Exclude password from the response
-        const { password: _, ...userResponse } = newUser;
-
+        // Exclude password from the response, ensure avatar is present
+        const { password: _, ...userResponseRaw } = newUser;
+        const userResponse = { ...userResponseRaw, avatar: newUser.avatar || '' };
         res.status(201).json({
             message: "User registered successfully",
             user: userResponse,
@@ -79,9 +79,9 @@ router.post("/login", async (req: Request, res: Response) => {
         // Create JWT token
         const token = await authService.createToken(user);
 
-        // Exclude password from the response
-        const { password: _, ...userResponse } = user;
-
+        // Exclude password from the response, ensure avatar is present
+        const { password: _, ...userResponseRaw } = user;
+        const userResponse = { ...userResponseRaw, avatar: user.avatar || '' };
         res.status(200).json({
             message: "Login successful",
             user: userResponse,
@@ -98,7 +98,7 @@ router.post("/login", async (req: Request, res: Response) => {
 router.put('/profile', authMiddleware, async (req: Request, res: Response) => {
     const userId = req.user!.id;
     const { name } = req.body;
-    
+
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
         res.status(400).json({ message: 'Name is required and must be a non-empty string.' });
         return;
@@ -111,9 +111,10 @@ router.put('/profile', authMiddleware, async (req: Request, res: Response) => {
             return;
         }
 
-        // Exclude password from response
-        const { password: _, ...userResponse } = updatedUser;
-        res.json({ 
+        // Exclude password from response, ensure avatar is present
+        const { password: _, ...userResponseRaw } = updatedUser;
+        const userResponse = { ...userResponseRaw, avatar: updatedUser.avatar || '' };
+        res.json({
             message: 'Profile updated successfully.',
             user: userResponse
         });
@@ -127,8 +128,9 @@ router.put('/profile', authMiddleware, async (req: Request, res: Response) => {
 
 // Get current user profile
 router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
+
     const userId = req.user!.id;
-    
+
     try {
         const user = await databaseService.getUserById(userId);
         if (!user) {
@@ -136,8 +138,9 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
             return;
         }
 
-        // Exclude password from response
-        const { password: _, ...userResponse } = user;
+        // Exclude password from response, ensure avatar is present
+        const { password: _, googleAccessToken, googleRefreshToken, ...userResponseRaw } = user;
+        const userResponse = { ...userResponseRaw, avatar: user.avatar || '' };
         res.json({ user: userResponse });
         return;
     } catch (error) {

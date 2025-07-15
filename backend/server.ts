@@ -8,6 +8,7 @@ import emailRouter from './src/routes/email.routes';
 import aiRouter from './src/routes/ai.routes';
 import apiRouter from './src/routes/slack.routes';
 import { serviceManager } from './src/services/serviceManager';
+import authRouter from './src/routes/auth.routes'
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 dotenv.config();
@@ -24,7 +25,10 @@ const limiter = rateLimit({
 
 
 
-app.use(cors({ origin: "https://bettermail.tech", credentials: true }));
+app.use(cors({
+    origin: ["https://bettermail.tech", "http://localhost:5173"],
+    // credentials: true
+}));
 app.use(urlencoded({ extended: false }));
 app.use(express.json());
 app.use(helmet());
@@ -39,6 +43,7 @@ app.use('/imap', imapRouter);
 app.use('/email', emailRouter);
 app.use('/ai', aiRouter);
 app.use('/api', apiRouter);
+app.use('/auth', authRouter);
 
 app.get('/', (req: Request, res: Response) => {
     try {
@@ -60,8 +65,8 @@ app.listen(PORT, () => {
     main();
 });
 
-main();
+// main();
 
-module.exports = app;
+// module.exports = app;
 
 

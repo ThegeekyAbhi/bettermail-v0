@@ -1,6 +1,7 @@
 import { type Request, type Response, type NextFunction } from 'express';
 import { authService } from '../services/authService';
-import type { User } from '../types';
+import { databaseService } from '../services/databaseService';
+import { User } from '../types';
 
 declare global {
     namespace Express {
@@ -24,7 +25,6 @@ export const authMiddleware = async (req: Request, res: Response, next: any) => 
         res.status(401).json({ message: 'Authorization token is required' });
         return;
     }
-
     try {
         const user = await authService.verifyToken(token);
         if (!user) {
@@ -32,7 +32,14 @@ export const authMiddleware = async (req: Request, res: Response, next: any) => 
             return;
         }
 
-        req.user = user; // Attach user to the request object
+        const id = user.id;
+        const newUser = await databaseService.getUserById(id);
+        if (!newUser) {
+            res.status(401).json({ message: 'User not found' });
+            return;
+        }
+        // Ensure req.user always has id, email, name, avatar, etc.
+        req.user = newUser;
         next();
     } catch (error) {
         res.status(401).json({ message: 'Invalid or expired token' });
