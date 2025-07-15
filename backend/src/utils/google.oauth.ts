@@ -9,7 +9,7 @@ passport.use(new GoogleStrategy(
     {
         clientID: process.env.GOOGLE_AUTH_CLIENT_ID!,
         clientSecret: process.env.GOOGLE_AUTH_CLIENT_SECRET!,
-        callbackURL: '/auth/google/callback',
+        callbackURL: 'https://bettermail.tech/auth/google/callback',
     },
     async (accessToken, refreshToken, profile, done) => {
         try {

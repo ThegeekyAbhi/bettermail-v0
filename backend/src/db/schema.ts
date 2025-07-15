@@ -23,7 +23,11 @@ export const imapAccounts = pgTable("imapAccounts", {
     account_pass: text('account_pass').notNull(),
     imap_host: varchar({ length: 255 }).notNull(),
     user_port: integer().notNull(),
-    tls: boolean().notNull()
+    tls: boolean().notNull(),
+    // provider: varchar({ length: 50 }).default('local'),
+    // oauth_access_token: text('oauth_access_token').default(''),
+    // oauth_refresh_token: text('oauth_refresh_token').default(''),
+    // created_at: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
     userIdIdx: index("user_id_idx").on(table.user_id),
 }));

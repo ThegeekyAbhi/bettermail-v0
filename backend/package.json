@@ -58,6 +58,7 @@
         "nodemon": "^3.1.10",
         "passport": "^0.7.0",
         "passport-google-oauth20": "^2.0.0",
+        "passport-microsoft": "^2.1.0",
         "passport-outlook": "^3.0.0",
         "pg": "^8.16.3",
         "pre-commit": "^1.2.2",
@@ -74,6 +75,7 @@
         "@types/cors": "^2.8.19",
         "@types/node": "^24.0.13",
         "@types/nodemailer": "^6.4.17",
+        "@types/passport-microsoft": "^2.1.0",
         "tsc-esm-fix": "^3.1.2",
         "typescript": "^5.8.3"
     }

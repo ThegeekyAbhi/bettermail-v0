@@ -1,27 +1,59 @@
 import passport from 'passport';
-import { Strategy as OutlookStrategy } from 'passport-outlook';
+import { Strategy as MicrosoftStrategy } from 'passport-microsoft';
+import { databaseService } from '../services/databaseService';
+import { encryptionService } from '../services/encryptionService';
 
-const outlookClientID = process.env.OUTLOOK_AUTH_CLIENT_ID;
-const outlookClientSecret = process.env.OUTLOOK_AUTH_CLIENT_SECRET;
+passport.use(new MicrosoftStrategy({
+  clientID: process.env.OUTLOOK_AUTH_CLIENT_ID!,
+  clientSecret: process.env.OUTLOOK_AUTH_CLIENT_SECRET!,
+  callbackURL: 'http://localhost:3000/auth/outlook/callback',
+  scope: [
+    'openid',
+    'profile',
+    'email',
+    'offline_access',
+    'Mail.Read',
+    'Mail.ReadWrite',
+    'User.Read',
+  ],
+}, async (accessToken: any, refreshToken: any, profile: any, done: (err: Error | null, user: any) => any) => {
+  try {
+    console.log("✅ Microsoft Login Success");
+    const email = profile.emails?.[0]?.value || profile.email;
+    const name = profile.displayName || profile.name;
+    const avatar = profile.photos?.[0]?.value || '';
 
-if (!outlookClientID || !outlookClientSecret) {
-  throw new Error('OUTLOOK_AUTH_CLIENT_ID and OUTLOOK_AUTH_CLIENT_SECRET must be defined in environment variables.');
-}
+    const encryptedAccessToken = encryptionService.encrypt(accessToken);
+    const encryptedRefreshToken = encryptionService.encrypt(refreshToken);
 
-passport.use(new OutlookStrategy(
-  {
-    clientID: outlookClientID,
-    clientSecret: outlookClientSecret,
-    callbackURL: '/auth/outlook/callback', // adjust this in production
-    scope: ['openid', 'profile', 'offline_access', 'https://outlook.office.com/IMAP.AccessAsUser.All', 'https://outlook.office.com/SMTP.Send'],
-  },
+    if (!email) return done(null, false);
 
-  function (accessToken, refreshToken, profile, done) {
-    // You can store profile, accessToken, refreshToken in DB
-    console.log("Got ", accessToken, refreshToken, profile, done);
+    // Check if user exists
+    let user = await databaseService.getUserByEmail(email);
 
-    return done(null, { profile, accessToken, refreshToken });
+    console.log("user found as : ", user);
+
+    if (!user) {
+      // Register the user (no password since it's OAuth)
+      user = await databaseService.createUser({
+        email,
+        name,
+        provider: 'microsoft',
+        avatar,
+        googleAccessToken: encryptedAccessToken,
+        googleRefreshToken: encryptedRefreshToken,
+      });
+    }
+
+    // Optionally update user info if changed
+    if (user.name !== name) {
+      await databaseService.updateUser(user.id, { name });
+    }
+
+    return done(null, user);
+  } catch (err) {
+    return done(err as Error, false);
   }
-));
+}));
 
 export default passport;

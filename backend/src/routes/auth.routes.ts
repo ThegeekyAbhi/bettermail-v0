@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import passport from '../utils/google.oauth';
 import { authService } from '../services/authService.js';
 import outlookPassport from '../utils/outlook.oauth'; // Import Outlook passport strategy
+import { User } from '../types';
 
 const router = Router();
 
@@ -60,48 +61,17 @@ router.get(
     state: 'signup', // Optional: distinguish signup
   })
 );
+router.get('/outlook', outlookPassport.authenticate('microsoft'));
 
-
-// Outlook OAuth login/signup
-router.get(
-  '/outlook',
-  outlookPassport.authenticate('windowslive', {
-    scope: [
-      'openid',
-      'profile',
-      'offline_access',
-      'https://outlook.office.com/IMAP.AccessAsUser.All',
-      'https://outlook.office.com/SMTP.Send',
-    ],
-  })
-);
-
-/**
- * Outlook OAuth callback
- */
-router.get(
-  '/outlook/callback',
-  outlookPassport.authenticate('windowslive', { session: false }),
+router.get('/outlook/callback',
+  outlookPassport.authenticate('microsoft', { session: false }),
   async (req: Request, res: Response) => {
-    try {
-      const user = req.user as unknown as {
-        accessToken: string;
-        refreshToken: string;
-        profile: any;
-      };
+    console.log("Got user as : ", req.user);
 
-      console.log('✅ Outlook OAuth Success:', user);
+    const user = req.user as User;
+    const token = await authService.createToken(user);
+    res.redirect(`http://bettermail.tech/auth/callback?token=${token}`);
+  });
 
-      // TODO: Save user info and tokens to DB
-      // const token = await authService.createToken(user); // <- Use your real token generator
-
-      // Redirect to frontend with JWT or session info
-      // res.redirect(`http://localhost:5173/auth/callback?token=${token}`);
-    } catch (err) {
-      console.error('❌ Outlook Auth Error:', err);
-      res.redirect('http://localhost:5173/login?error=outlook_oauth_failed');
-    }
-  }
-);
 
 export default router;
