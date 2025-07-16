@@ -6,7 +6,7 @@ import { encryptionService } from '../services/encryptionService';
 passport.use(new MicrosoftStrategy({
   clientID: process.env.OUTLOOK_AUTH_CLIENT_ID!,
   clientSecret: process.env.OUTLOOK_AUTH_CLIENT_SECRET!,
-  callbackURL: 'http://localhost:3000/auth/outlook/callback',
+  callbackURL: 'https://betterbackend.vercel.app/auth/outlook/callback',
   scope: [
     'openid',
     'profile',

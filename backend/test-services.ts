@@ -7,7 +7,7 @@ import { geminiService } from './src/services/geminiService';
 // --- Test for Pinecone Service ---
 async function testPinecone() {
     try {
-        console.log('\n--- Testing Pinecone Service ---');
+        // console.log('\n--- Testing Pinecone Service ---');
         await pineconeService.initialize();
 
         const testUserId = 48;

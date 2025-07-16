@@ -41,7 +41,7 @@ router.get(
       // Optional: Redirect or send JSON
       const { password: _, ...userResponse } = user;
       // If frontend handles token:
-      res.redirect(`http://bettermail.tech/auth/callback?token=${token}`);
+      res.redirect(`https://bettermail.tech/auth/callback?token=${token}`);
       // If backend handles session:
       // res.status(200).json({ user: userResponse, token });
     } catch (err) {
@@ -70,7 +70,7 @@ router.get('/outlook/callback',
 
     const user = req.user as User;
     const token = await authService.createToken(user);
-    res.redirect(`http://bettermail.tech/auth/callback?token=${token}`);
+    res.redirect(`https://bettermail.tech/auth/callback?token=${token}`);
   });
 
 
