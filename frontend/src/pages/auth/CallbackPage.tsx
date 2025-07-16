@@ -26,8 +26,8 @@ const CallbackPage = () => {
           }
           navigate({ to: '/app' });
         })
-        .catch(() => {
-          console.error('Failed to fetch user profile');
+        .catch((err: unknown) => {
+          console.error('Failed to fetch user profile', err);
           navigate({
             to: '/login',
             search: { error: 'failed to get your profile' },
