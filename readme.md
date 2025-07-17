@@ -1,11 +1,99 @@
+# BetterMail : Email Management System
 
-<p align="center">
-  <a href="https://www.loom.com/share/e3d4a29be45d4d1681dbd284d7e56261" target="_blank">
-    <img src="https://cdn.loom.com/sessions/thumbnails/e3d4a29be45d4d1681dbd284d7e56261-with-play.jpg" alt="Watch project overview video on Loom" style="max-width: 800px; border-radius: 16px;" />
+<div align="center" style="margin-bottom: 2rem;">
+
+  <br>
+  <a href="https://www.loom.com/embed/e3d4a29be45d4d1681dbd284d7e56261?sid=c8b5c1f7-838d-465e-a084-4471366ca808" target="_blank">
+    <button style="padding: 0.75em 2em; font-size: 1.1em; border-radius: 8px; background: #2b6cb0; color: #fff; border: none; cursor: pointer;">
+      ▶️ Preview Demo
+    </button>
   </a>
-</p>
+</div>
 
-# ColdBox Email Management System
+## Run on Local Machine
+
+Follow these steps to set up and run the project locally:
+
+1. **Clone the repository**
+
+   ```sh
+   git clone https://github.com/nerdyabhi/betterMail.git
+   cd betterMail
+   ```
+
+2. **Create a `.env` file**
+
+   - Create `.env` in `backend` folders with your environment variables.
+
+   ```py
+   # LOCAL SETTINGS
+    PORT = 3000
+    # NODE_ENV = 'development'
+    ENCRYPTION_KEY=''
+    JWT_SECRET = ''
+    STATE_SECRET =''
+    DATABASE_URL=''
+
+
+    # Google OAuth
+    GOOGLE_AUTH_CLIENT_ID = ''
+    GOOGLE_AUTH_CLIENT_SECRET = ''
+
+    # Outlook OAuth
+    OUTLOOK_AUTH_CLIENT_ID = ''
+    OUTLOOK_AUTH_CLIENT_SECRET=''
+
+
+    # ELASTIC SEARCH
+    ELASTICSEARCH_API = ''
+    ELASTICSEARCH_URL=''
+    ELASTICSEARCH_INDEX =''
+
+
+    # GEMINI
+    # GEMINI_API_KEY=''
+
+    # SLACK
+    SLACK_WEBHOOK_URL=''
+    SLACK_CLIENT_ID=''
+    SLACK_CLIENT_SECRET=''
+    SLACK_REDIRECT_URI=''
+
+    # PINECONE
+    PINECONE_HOST=''
+    PINE_CONE_API=''
+
+   ```
+
+3. **Start the Frontend**
+
+   ```sh
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+4. **Start the Backend**
+
+   ```sh
+   cd ../backend
+   npm install
+   npm run start
+   ```
+
+5. **Drizzle Kit Commands (Database)**
+   - Generate migrations:
+     ```sh
+     npm run db:generate
+     ```
+   - Run migrations:
+     ```sh
+     npm run db:migrate
+     ```
+   - Open Drizzle Studio:
+     ```sh
+     npm run db:studio
+     ```
 
 ## Flow of the APP
 
